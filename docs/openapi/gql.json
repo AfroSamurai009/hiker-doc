@@ -625,6 +625,100 @@
         "required": false
       }
     },
+    "/g2/user/clips": {
+      "get": {
+        "summary": "Get a user's reels through web GraphQL",
+        "description": "Web alternative to /gql/user/clips with its own raw envelope and cursor.\n\nPass next_page_id as page_id. Serving-viewer data is omitted.\nMedia items are reduced web profile cards (about 30-40 fields instead of\n~180 in the mobile route); video_versions and other video data may be\nmissing. Not a drop-in replacement: JSON layout and cursor differ. Returns a list of Media objects (Reels).",
+        "operationId": "user_clips_g2_user_clips_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Requested page size; Instagram currently returns at most 12",
+              "default": 12,
+              "title": "Count"
+            },
+            "description": "Requested page size; Instagram currently returns at most 12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Raw web profile reels page and its opaque continuation cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                },
+                "example": {
+                  "response": {
+                    "data": {
+                      "fetch__XDTUserDict": {
+                        "id": "1234567890",
+                        "clips_connection": {
+                          "edges": [
+                            {
+                              "node": {
+                                "__typename": "XDTMediaDict",
+                                "media": {
+                                  "id": "1234567890123456789_1234567890",
+                                  "code": "ABC123xyz",
+                                  "media_type": 2,
+                                  "product_type": "clips",
+                                  "play_count": 1200,
+                                  "like_count": 80,
+                                  "comment_count": 4
+                                }
+                              }
+                            }
+                          ],
+                          "page_info": {
+                            "has_next_page": true,
+                            "end_cursor": "opaque-web-cursor"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next_page_id": "opaque-web-cursor"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/g2/user/medias": {
       "get": {
         "summary": "Get a user profile media (one page)",
@@ -699,6 +793,273 @@
             }
           }
         }
+      }
+    },
+    "/g2/user/reposts": {
+      "get": {
+        "summary": "Get a user's reposts through web GraphQL",
+        "description": "Web alternative to /gql/user/reposts with its own raw envelope and cursor.\n\nPass next_page_id as page_id. Serving-viewer data is omitted.\nMedia items are reduced web profile cards (about 30-40 fields instead of\n~180 in the mobile route); video_versions and other video data may be\nmissing. Not a drop-in replacement: JSON layout and cursor differ.",
+        "operationId": "user_reposts_g2_user_reposts_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Raw web profile reposts page and its opaque continuation cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                },
+                "example": {
+                  "response": {
+                    "data": {
+                      "fetch__XDTUserDict": {
+                        "id": "1234567890",
+                        "user_reposts_timeline": {
+                          "repost_grid_items": [
+                            {
+                              "media": {
+                                "id": "9876543210987654321_1234567890",
+                                "code": "XYZ987abc",
+                                "media_type": 1,
+                                "like_count": 42,
+                                "comment_count": 3
+                              }
+                            }
+                          ],
+                          "repost_more_available": true,
+                          "repost_next_max_id": "opaque-web-cursor"
+                        }
+                      }
+                    }
+                  },
+                  "next_page_id": "opaque-web-cursor"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gql/user/highlights": {
+      "get": {
+        "summary": "Get a user's web highlights GraphQL response",
+        "description": "Return the paginated web GraphQL envelope inside ``response``.\n\nServing-viewer fields are omitted. Private and missing users use the API's\nstandard error responses. Returns a list of Highlight objects.",
+        "operationId": "user_highlights_gql_user_highlights_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Use next_page_id from the previous response",
+              "title": "Page Id"
+            },
+            "description": "Use next_page_id from the previous response"
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Requested page size; Instagram may return a different size",
+              "title": "Count"
+            },
+            "description": "Requested page size; Instagram may return a different size"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                },
+                "example": {
+                  "response": {
+                    "data": {
+                      "highlights": {
+                        "edges": [
+                          {
+                            "node": {
+                              "id": "highlight:18195781759377100",
+                              "title": "Roman",
+                              "user": {
+                                "username": "nasa",
+                                "id": "528817151"
+                              }
+                            },
+                            "cursor": "opaque-edge-cursor"
+                          }
+                        ],
+                        "...": "(4 more highlights)",
+                        "page_info": {
+                          "end_cursor": "opaque-end-cursor",
+                          "has_next_page": true,
+                          "has_previous_page": false
+                        }
+                      }
+                    },
+                    "extensions": {
+                      "is_final": true
+                    }
+                  },
+                  "next_page_id": "opaque-end-cursor"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Python",
+            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.user_highlights_gql(user_id=\"95561\", count=5)\n",
+            "label": "Python"
+          }
+        ],
+        "required": false
+      }
+    },
+    "/gql/user/stories": {
+      "get": {
+        "summary": "Get a user's web stories GraphQL response",
+        "description": "Return the upstream web GraphQL envelope without serving-viewer fields.\n\nPrivate and missing users use the API's standard error responses. Returns a list of Story objects.",
+        "operationId": "user_stories_gql_user_stories_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response User Stories Gql User Stories Get"
+                },
+                "example": {
+                  "data": {
+                    "xdt_api__v1__feed__reels_media": {
+                      "reels_media": [
+                        {
+                          "id": "787132",
+                          "reel_type": "user_reel",
+                          "items": [
+                            {
+                              "id": "4002151353467755486_787132",
+                              "pk": "4002151353467755486",
+                              "media_type": 1,
+                              "product_type": "story"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "extensions": {
+                    "server_metadata": {
+                      "request_start_time_ms": 1791381929635,
+                      "time_at_flush_ms": 1791381929930
+                    },
+                    "is_final": true
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Python",
+            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.user_stories_gql(user_id=\"95561\")\n",
+            "label": "Python"
+          }
+        ],
+        "required": false
       }
     },
     "/gql/user/web_profile_info": {
@@ -1203,6 +1564,90 @@
             }
           }
         }
+      }
+    },
+    "/gql/highlight/by/id": {
+      "get": {
+        "summary": "Get a web highlight GraphQL response by id",
+        "description": "Return the upstream web GraphQL envelope without serving-viewer fields.\n\nPrivate and missing highlights use the API's standard error responses. Returns a Highlight object.",
+        "operationId": "highlight_by_id_gql_highlight_by_id_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Highlight By Id Gql Highlight By Id Get"
+                },
+                "example": {
+                  "data": {
+                    "xdt_api__v1__feed__reels_media__connection": {
+                      "edges": [
+                        {
+                          "node": {
+                            "id": "highlight:18195781759377100",
+                            "items": [
+                              {
+                                "id": "3975089864169193671_528817151",
+                                "pk": "3975089864169193671",
+                                "media_type": 2,
+                                "product_type": "story"
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      "page_info": {
+                        "end_cursor": "highlight:18195781759377100",
+                        "has_next_page": false,
+                        "has_previous_page": false,
+                        "start_cursor": "highlight:18195781759377100"
+                      }
+                    }
+                  },
+                  "extensions": {
+                    "server_metadata": {
+                      "request_start_time_ms": 1791382071768,
+                      "time_at_flush_ms": 1791382072680
+                    },
+                    "is_final": true
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Python",
+            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.highlight_by_id_gql(id=\"17893209825281221\")\n",
+            "label": "Python"
+          }
+        ],
+        "required": false
       }
     },
     "/gql/comments/chunk": {

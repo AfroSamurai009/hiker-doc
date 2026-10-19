@@ -91,6 +91,10 @@ ENDPOINT_PARAMS = {
     "/gql/user/followers/chunk": {"user_id": USER_PK},
     "/gql/user/reposts": {"user_id": USER_PK},
     "/gql/user/clips": {"user_id": USER_PK},
+    "/g2/user/clips": {"user_id": USER_PK},
+    "/g2/user/reposts": {"user_id": USER_PK},
+    "/gql/user/stories": {"user_id": USER_PK},
+    "/gql/user/highlights": {"user_id": "25025320"},
     "/gql/user/web_profile_info": {"user_id": USER_PK},
     "/gql/user/related/profiles": {"id": USER_PK},
     "/gql/user/by/id": {"id": USER_PK},
@@ -171,6 +175,7 @@ ENDPOINT_PARAMS = {
     "/v1/highlight/by/id": {"id": HIGHLIGHT_ID},
     # Highlight — v2
     "/v2/highlight/by/id": {"id": HIGHLIGHT_ID},
+    "/gql/highlight/by/id": {"id": HIGHLIGHT_ID},
     # Share — v1
     "/v1/share/by/code": {"code": "aGlnaGxpZ2h0OjE3ODkzMjA5ODI1MjgxMjIx"},
     "/v1/share/by/url": {"url": SHARE_URL},

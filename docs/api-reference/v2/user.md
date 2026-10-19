@@ -6633,7 +6633,7 @@ These endpoints are deprecated — use the recommended alternatives. Retired one
 ### ~~GET /v2/user/medias~~
 
 !!! warning
-    Prefer /gql/user/medias - this endpoint will be deprecated
+    Deprecated: may return 404 for existing accounts; use /g2/user/medias
 
 ### ~~GET /v2/user/videos~~
 

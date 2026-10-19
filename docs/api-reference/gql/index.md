@@ -5,7 +5,7 @@ Instagram GraphQL endpoints with cursor-based pagination.
 !!! info "Authentication & errors"
     All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
 
-**Endpoints:** [`/g2/location/by/id`](#get-g2locationbyid) | [`/g2/user/followers`](#get-g2userfollowers) | [`/g2/user/following`](#get-g2userfollowing) | [`/g2/user/medias`](#get-g2usermedias) | [`/gql/comment/likers/chunk`](#get-gqlcommentlikerschunk) | [`/gql/media/clips_metadata`](#get-gqlmediaclips_metadata) | [`/gql/media/likers`](#get-gqlmedialikers) | [`/gql/media/usertags`](#get-gqlmediausertags) | [`/gql/topsearch`](#get-gqltopsearch) | [`/gql/user/about`](#get-gqluserabout) | [`/gql/user/clips`](#get-gqluserclips) | [`/gql/user/followers/chunk`](#get-gqluserfollowerschunk) | [`/gql/user/following/chunk`](#get-gqluserfollowingchunk) | [`/gql/user/medias`](#get-gqlusermedias) | [`/gql/user/reposts`](#get-gqluserreposts) | [`/gql/user/web_profile_info`](#get-gqluserweb_profile_info)
+**Endpoints:** [`/g2/location/by/id`](#get-g2locationbyid) | [`/g2/user/clips`](#get-g2userclips) | [`/g2/user/followers`](#get-g2userfollowers) | [`/g2/user/following`](#get-g2userfollowing) | [`/g2/user/medias`](#get-g2usermedias) | [`/g2/user/reposts`](#get-g2userreposts) | [`/gql/comment/likers/chunk`](#get-gqlcommentlikerschunk) | [`/gql/highlight/by/id`](#get-gqlhighlightbyid) | [`/gql/media/clips_metadata`](#get-gqlmediaclips_metadata) | [`/gql/media/likers`](#get-gqlmedialikers) | [`/gql/media/usertags`](#get-gqlmediausertags) | [`/gql/topsearch`](#get-gqltopsearch) | [`/gql/user/about`](#get-gqluserabout) | [`/gql/user/clips`](#get-gqluserclips) | [`/gql/user/followers/chunk`](#get-gqluserfollowerschunk) | [`/gql/user/following/chunk`](#get-gqluserfollowingchunk) | [`/gql/user/highlights`](#get-gqluserhighlights) | [`/gql/user/medias`](#get-gqlusermedias) | [`/gql/user/reposts`](#get-gqluserreposts) | [`/gql/user/stories`](#get-gqluserstories) | [`/gql/user/web_profile_info`](#get-gqluserweb_profile_info)
 
 ---
 
@@ -62,6 +62,288 @@ where Instagram stopped returning lat/lng. Returns a Location object.
   "external_id": "111175118906315",
   "external_id_source": "facebook_places",
   "pk": "213131048"
+}
+```
+
+</details>
+
+---
+
+### GET /g2/user/clips
+
+Web alternative to /gql/user/clips with its own raw envelope and cursor.
+
+Pass next_page_id as page_id. Serving-viewer data is omitted.
+Media items are reduced web profile cards (about 30-40 fields instead of
+~180 in the mobile route); video_versions and other video data may be
+missing. Not a drop-in replacement: JSON layout and cursor differ. Returns a list of Media objects (Reels).
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `user_id` | string | Yes | User Id |
+| `page_id` | string | No | Page Id |
+| `count` | integer | No | Requested page size; Instagram currently returns at most 12 |
+
+=== "curl"
+
+    ```bash
+    curl -H "x-access-key: YOUR_TOKEN" \
+      "https://api.hikerapi.com/g2/user/clips?user_id=787132"
+    # Next page: add &page_id=... from previous response
+    ```
+
+=== "Python (requests)"
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://api.hikerapi.com/g2/user/clips",
+        headers={"x-access-key": "YOUR_TOKEN"},
+        params={"user_id": "787132"},
+    )
+    # Next page: add "page_id": "..." to params
+    print(response.json())
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+    const response = await fetch(
+      "https://api.hikerapi.com/g2/user/clips?user_id=787132",
+      { headers: { "x-access-key": "YOUR_TOKEN" } }
+    );
+    const data = await response.json();
+    // Next page: add &page_id=... to URL
+    ```
+
+<details>
+<summary>Example response</summary>
+
+```json
+{
+  "response": {
+    "data": {
+      "fetch__XDTUserDict": {
+        "clips_connection": {
+          "edges": [
+            {
+              "node": {
+                "media": {
+                  "pk": "4010760174779391973",
+                  "id": "4010760174779391973_787132",
+                  "code": "DepFSEJAl_l",
+                  "media_overlay_info": null,
+                  "carousel_media": null,
+                  "boosted_status": null,
+                  "boost_unavailable_identifier": null,
+                  "boost_unavailable_reason": null,
+                  "user": {
+                    "pk": "787132",
+                    "id": "787132",
+                    "aigm_account_label_info": {
+                      "attribution_label_text": null,
+                      "is_auto_detected": false,
+                      "is_enabled": false,
+                      "is_manually_enabled": false
+                    }
+                  },
+                  "product_type": "clips",
+                  "play_count": 663521,
+                  "view_count": null,
+                  "like_and_view_counts_disabled": false,
+                  "comment_count": 125,
+                  "like_count": 24858,
+                  "audience": null,
+                  "clips_tab_pinned_user_ids": [],
+                  "media_type": 2,
+                  "image_versions2": {
+                    "candidates": [
+                      {
+                        "height": 1920,
+                        "url": "https://scontent-dfw5-2.cdninstagram.com/...",
+                        "width": 1080
+                      },
+                      {
+                        "height": 1280,
+                        "url": "https://scontent-dfw5-2.cdninstagram.com/...",
+                        "width": 720
+                      },
+                      {
+                        "height": 1138,
+                        "url": "https://scontent-dfw5-2.cdninstagram.com/...",
+                        "width": 640
+                      }
+                    ]
+                  },
+                  "preview": null,
+                  "original_height": 1920,
+                  "original_width": 1080,
+                  "ai_interactive_embodiment_attachment_style_info": null,
+                  "coauthor_producers": [],
+                  "is_fb_only": null,
+                  "is_internal_only": null,
+                  "longform_clip_metadata": null
+                },
+                "__typename": "XDTClipsItemDict"
+              },
+              "cursor": null
+            },
+            {
+              "node": {
+                "media": {
+                  "pk": "4010699181656359497",
+                  "id": "4010699181656359497_787132",
+                  "code": "Deo3af3k8JJ",
+                  "media_overlay_info": null,
+                  "carousel_media": null,
+                  "boosted_status": null,
+                  "boost_unavailable_identifier": null,
+                  "boost_unavailable_reason": null,
+                  "user": {
+                    "pk": "787132",
+                    "id": "787132",
+                    "aigm_account_label_info": {
+                      "attribution_label_text": null,
+                      "is_auto_detected": false,
+                      "is_enabled": false,
+                      "is_manually_enabled": false
+                    }
+                  },
+                  "product_type": "clips",
+                  "play_count": 1514216,
+                  "view_count": null,
+                  "like_and_view_counts_disabled": false,
+                  "comment_count": 148,
+                  "like_count": 23511,
+                  "audience": null,
+                  "clips_tab_pinned_user_ids": [],
+                  "media_type": 2,
+                  "image_versions2": {
+                    "candidates": [
+                      {
+                        "height": 1920,
+                        "url": "https://scontent-dfw6-2.cdninstagram.com/...",
+                        "width": 1080
+                      },
+                      {
+                        "height": 1280,
+                        "url": "https://scontent-dfw6-2.cdninstagram.com/...",
+                        "width": 720
+                      },
+                      {
+                        "height": 1138,
+                        "url": "https://scontent-dfw6-2.cdninstagram.com/...",
+                        "width": 640
+                      }
+                    ]
+                  },
+                  "preview": null,
+                  "original_height": 1920,
+                  "original_width": 1080,
+                  "ai_interactive_embodiment_attachment_style_info": null,
+                  "coauthor_producers": [
+                    {
+                      "aigm_account_label_info": {
+                        "is_enabled": false
+                      },
+                      "id": "261033067"
+                    },
+                    {
+                      "aigm_account_label_info": {
+                        "is_enabled": false
+                      },
+                      "id": "29855986039"
+                    }
+                  ],
+                  "is_fb_only": null,
+                  "is_internal_only": null,
+                  "longform_clip_metadata": null
+                },
+                "__typename": "XDTClipsItemDict"
+              },
+              "cursor": null
+            },
+            {
+              "node": {
+                "media": {
+                  "pk": "4010575920053202801",
+                  "id": "4010575920053202801_787132",
+                  "code": "DeobYzjga9x",
+                  "media_overlay_info": null,
+                  "carousel_media": null,
+                  "boosted_status": null,
+                  "boost_unavailable_identifier": null,
+                  "boost_unavailable_reason": null,
+                  "user": {
+                    "pk": "787132",
+                    "id": "787132",
+                    "aigm_account_label_info": {
+                      "attribution_label_text": null,
+                      "is_auto_detected": false,
+                      "is_enabled": false,
+                      "is_manually_enabled": false
+                    }
+                  },
+                  "product_type": "clips",
+                  "play_count": 2583689,
+                  "view_count": null,
+                  "like_and_view_counts_disabled": false,
+                  "comment_count": 822,
+                  "like_count": 270125,
+                  "audience": null,
+                  "clips_tab_pinned_user_ids": [],
+                  "media_type": 2,
+                  "image_versions2": {
+                    "candidates": [
+                      {
+                        "height": 1920,
+                        "url": "https://scontent-dfw6-2.cdninstagram.com/...",
+                        "width": 1080
+                      },
+                      {
+                        "height": 1280,
+                        "url": "https://scontent-dfw6-2.cdninstagram.com/...",
+                        "width": 720
+                      },
+                      {
+                        "height": 1138,
+                        "url": "https://scontent-dfw6-2.cdninstagram.com/...",
+                        "width": 640
+                      }
+                    ]
+                  },
+                  "preview": null,
+                  "original_height": 1920,
+                  "original_width": 1080,
+                  "ai_interactive_embodiment_attachment_style_info": null,
+                  "coauthor_producers": [],
+                  "is_fb_only": null,
+                  "is_internal_only": null,
+                  "longform_clip_metadata": null
+                },
+                "__typename": "XDTClipsItemDict"
+              },
+              "cursor": null
+            }
+          ],
+          "page_info": {
+            "end_cursor": "AQHTHVPqacyweVDYabtrDrQkBe2g2sbYpJvojCwMQseUxWZfZly4v8ZTFWtCzsKoUzTsgdEvWs_-g5s6wvjaF9V4eQ",
+            "has_next_page": true
+          }
+        },
+        "id": "787132"
+      }
+    },
+    "extensions": {
+      "server_metadata": {
+        "request_start_time_ms": 1792408760141,
+        "time_at_flush_ms": 1792408760553
+      },
+      "is_final": true
+    }
+  },
+  "next_page_id": "AQHTHVPqacyweVDYabtrDrQkBe2g2sbYpJvojCwMQseUxWZfZly4v8ZTFWtCzsKoUzTsgdEvWs_-g5s6wvjaF9V4eQ"
 }
 ```
 
@@ -1729,6 +2011,416 @@ Get part (one page) of user medias. Returns a list of Media objects.
 
 ---
 
+### GET /g2/user/reposts
+
+Web alternative to /gql/user/reposts with its own raw envelope and cursor.
+
+Pass next_page_id as page_id. Serving-viewer data is omitted.
+Media items are reduced web profile cards (about 30-40 fields instead of
+~180 in the mobile route); video_versions and other video data may be
+missing. Not a drop-in replacement: JSON layout and cursor differ.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `user_id` | string | Yes | User Id |
+| `page_id` | string | No | Page Id |
+
+=== "curl"
+
+    ```bash
+    curl -H "x-access-key: YOUR_TOKEN" \
+      "https://api.hikerapi.com/g2/user/reposts?user_id=787132"
+    # Next page: add &page_id=... from previous response
+    ```
+
+=== "Python (requests)"
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://api.hikerapi.com/g2/user/reposts",
+        headers={"x-access-key": "YOUR_TOKEN"},
+        params={"user_id": "787132"},
+    )
+    # Next page: add "page_id": "..." to params
+    print(response.json())
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+    const response = await fetch(
+      "https://api.hikerapi.com/g2/user/reposts?user_id=787132",
+      { headers: { "x-access-key": "YOUR_TOKEN" } }
+    );
+    const data = await response.json();
+    // Next page: add &page_id=... to URL
+    ```
+
+<details>
+<summary>Example response</summary>
+
+```json
+{
+  "response": {
+    "data": {
+      "fetch__XDTUserDict": {
+        "user_reposts_timeline": {
+          "repost_grid_items": [
+            {
+              "media": {
+                "pk": "4009112900086468565",
+                "accessibility_caption": null,
+                "caption": {
+                  "pk": "18095354498675462",
+                  "text": "Pigeons weren't always considered pests. For thousands of years, humans prized them as pets, trusted them to deliver important messages, and even celebrated them as war heroes. So how did one of humanity's oldest animal companions end up with the nickname “rats with wings”?\n\nHead to the link in bio to learn more.\n\nPhotograph by Carlos Carreno, Getty Images"
+                },
+                "audience": null,
+                "carousel_media_count": null,
+                "display_uri": null,
+                "media_type": 1,
+                "carousel_media": null,
+                "image_versions2": {
+                  "candidates": [
+                    {
+                      "height": 1350,
+                      "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                      "width": 1080
+                    },
+                    {
+                      "height": 900,
+                      "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                      "width": 720
+                    },
+                    {
+                      "height": 800,
+                      "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                      "width": 640
+                    }
+                  ]
+                },
+                "code": "DejOvECFw_V",
+                "media_cropping_info": null,
+                "profile_grid_thumbnail_fitting_style": "UNSET",
+                "media_overlay_info": null,
+                "preview": null,
+                "product_type": "feed",
+                "thumbnails": null,
+                "timeline_pinned_user_ids": [],
+                "upcoming_event": null,
+                "user": {
+                  "pk": "379895100",
+                  "username": "natgeohistory",
+                  "id": "379895100",
+                  "aigm_account_label_info": {
+                    "attribution_label_text": null,
+                    "is_auto_detected": false,
+                    "is_enabled": false,
+                    "is_manually_enabled": false
+                  }
+                },
+                "media_notes": {
+                  "items": []
+                },
+                "like_count": 27092,
+                "like_and_view_counts_disabled": false,
+                "comment_count": 318,
+                "comments_disabled": null,
+                "view_count": null,
+                "id": "4009112900086468565_379895100",
+                "original_height": 1350,
+                "original_width": 1080,
+                "ai_interactive_embodiment_attachment_style_info": null,
+                "ai_label_info": null,
+                "coauthor_producers": [],
+                "longform_clip_metadata": null,
+                "longform_title": null,
+                "associated_clip_medias": null,
+                "is_fb_only": null,
+                "is_internal_only": null,
+                "boosted_status": null,
+                "boost_unavailable_identifier": null,
+                "boost_unavailable_reason": null
+              }
+            },
+            {
+              "media": {
+                "pk": "4007293362741801269",
+                "accessibility_caption": null,
+                "caption": {
+                  "pk": "17908646370589784",
+                  "text": "Legally speaking, the U.S. and most other countries consider nature as a resource for human use. But in Ecuador, the federal government has a mandate to prevent activities that “might lead to the extinction of species, the destruction of ecosystems and the permanent alteration of natural cycles.” Nature has rights, just like a person. Tap the link in bio to read more, via @natgeo.\n\nWriter: Bethany Brookshire (@beebrookshire)\nPhoto: Amanda Quezada (@amndaqr)"
+                },
+                "audience": null,
+                "carousel_media_count": 4,
+                "display_uri": null,
+                "media_type": 8,
+                "carousel_media": [
+                  {
+                    "image_versions2": {
+                      "candidates": [
+                        {
+                          "height": 1350,
+                          "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                          "width": 1080
+                        },
+                        {
+                          "height": 900,
+                          "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                          "width": 720
+                        },
+                        {
+                          "height": 800,
+                          "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                          "width": 640
+                        }
+                      ]
+                    },
+                    "id": "4007293127508441428_11212745275",
+                    "media_overlay_info": null
+                  },
+                  {
+                    "image_versions2": {
+                      "candidates": [
+                        {
+                          "height": 1350,
+                          "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                          "width": 1080
+                        },
+                        {
+                          "height": 900,
+                          "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                          "width": 720
+                        },
+                        {
+                          "height": 800,
+                          "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                          "width": 640
+                        }
+                      ]
+                    },
+                    "id": "4007293122366239247_11212745275",
+                    "media_overlay_info": null
+                  },
+                  {
+                    "image_versions2": {
+                      "candidates": [
+                        {
+                          "height": 1350,
+                          "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                          "width": 1080
+                        },
+                        {
+                          "height": 900,
+                          "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                          "width": 720
+                        },
+                        {
+                          "height": 800,
+                          "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                          "width": 640
+                        }
+                      ]
+                    },
+                    "id": "4007293124404693272_11212745275",
+                    "media_overlay_info": null
+                  }
+                ],
+                "image_versions2": {
+                  "candidates": [
+                    {
+                      "height": 1350,
+                      "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                      "width": 1080
+                    },
+                    {
+                      "height": 900,
+                      "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                      "width": 720
+                    },
+                    {
+                      "height": 800,
+                      "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                      "width": 640
+                    }
+                  ]
+                },
+                "code": "DecxBT1AXE1",
+                "media_cropping_info": null,
+                "profile_grid_thumbnail_fitting_style": "UNSET",
+                "media_overlay_info": null,
+                "preview": null,
+                "product_type": "carousel_container",
+                "thumbnails": null,
+                "timeline_pinned_user_ids": [],
+                "upcoming_event": null,
+                "user": {
+                  "pk": "11212745275",
+                  "username": "applenews",
+                  "id": "11212745275",
+                  "aigm_account_label_info": {
+                    "attribution_label_text": null,
+                    "is_auto_detected": false,
+                    "is_enabled": false,
+                    "is_manually_enabled": false
+                  }
+                },
+                "media_notes": {
+                  "items": []
+                },
+                "like_count": 11000,
+                "like_and_view_counts_disabled": false,
+                "comment_count": 20,
+                "comments_disabled": null,
+                "view_count": null,
+                "id": "4007293362741801269_11212745275",
+                "original_height": 1350,
+                "original_width": 1080,
+                "ai_interactive_embodiment_attachment_style_info": null,
+                "ai_label_info": null,
+                "coauthor_producers": [
+                  {
+                    "username": "amndaqr",
+                    "aigm_account_label_info": {
+                      "attribution_label_text": null,
+                      "is_auto_detected": false,
+                      "is_enabled": false,
+                      "is_manually_enabled": false
+                    },
+                    "id": "458376011"
+                  },
+                  {
+                    "username": "beebrookshire",
+                    "aigm_account_label_info": {
+                      "attribution_label_text": null,
+                      "is_auto_detected": false,
+                      "is_enabled": false,
+                      "is_manually_enabled": false
+                    },
+                    "id": "2206544652"
+                  }
+                ],
+                "longform_clip_metadata": null,
+                "longform_title": null,
+                "associated_clip_medias": null,
+                "is_fb_only": null,
+                "is_internal_only": null,
+                "boosted_status": null,
+                "boost_unavailable_identifier": null,
+                "boost_unavailable_reason": null
+              }
+            },
+            {
+              "media": {
+                "pk": "4004427064543093396",
+                "accessibility_caption": null,
+                "caption": {
+                  "pk": "18119832071601195",
+                  "text": "Don't show this to any birds, it would just confuse them.\n\n#AfricaEarthsWildHome is now streaming on @DisneyPlus and @hulu."
+                },
+                "audience": null,
+                "carousel_media_count": null,
+                "display_uri": null,
+                "media_type": 2,
+                "carousel_media": null,
+                "image_versions2": {
+                  "candidates": [
+                    {
+                      "height": 1920,
+                      "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                      "width": 1080
+                    },
+                    {
+                      "height": 1280,
+                      "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                      "width": 720
+                    },
+                    {
+                      "height": 1138,
+                      "url": "https://scontent-bos5-1.cdninstagram.com/...",
+                      "width": 640
+                    }
+                  ]
+                },
+                "code": "DeSlTLnDSKU",
+                "media_cropping_info": null,
+                "profile_grid_thumbnail_fitting_style": "UNSET",
+                "media_overlay_info": null,
+                "preview": null,
+                "product_type": "clips",
+                "thumbnails": null,
+                "timeline_pinned_user_ids": [],
+                "upcoming_event": null,
+                "user": {
+                  "pk": "68012770661",
+                  "username": "natgeofamily",
+                  "id": "68012770661",
+                  "aigm_account_label_info": {
+                    "attribution_label_text": null,
+                    "is_auto_detected": false,
+                    "is_enabled": false,
+                    "is_manually_enabled": false
+                  }
+                },
+                "media_notes": {
+                  "items": []
+                },
+                "like_count": 30653,
+                "like_and_view_counts_disabled": false,
+                "comment_count": 325,
+                "comments_disabled": null,
+                "view_count": null,
+                "id": "4004427064543093396_68012770661",
+                "original_height": 1920,
+                "original_width": 1080,
+                "ai_interactive_embodiment_attachment_style_info": null,
+                "ai_label_info": null,
+                "coauthor_producers": [
+                  {
+                    "username": "natgeotv",
+                    "aigm_account_label_info": {
+                      "attribution_label_text": null,
+                      "is_auto_detected": false,
+                      "is_enabled": false,
+                      "is_manually_enabled": false
+                    },
+                    "id": "18091046"
+                  }
+                ],
+                "longform_clip_metadata": null,
+                "longform_title": null,
+                "associated_clip_medias": null,
+                "is_fb_only": null,
+                "is_internal_only": null,
+                "boosted_status": null,
+                "boost_unavailable_identifier": null,
+                "boost_unavailable_reason": null
+              }
+            }
+          ],
+          "repost_more_available": true,
+          "repost_next_max_id": "AQHT0fTDPnMRAD_7fz_nQKFzKA3WGCS9J2dkJ6YZw4Aa_pijL7-W0M7Joi3x_P04S2S4VRWScxpbrZqzvoxi-eQA1g"
+        },
+        "id": "787132"
+      }
+    },
+    "extensions": {
+      "server_metadata": {
+        "request_start_time_ms": 1792408761842,
+        "time_at_flush_ms": 1792408762251
+      },
+      "is_final": true
+    }
+  },
+  "next_page_id": "AQHT0fTDPnMRAD_7fz_nQKFzKA3WGCS9J2dkJ6YZw4Aa_pijL7-W0M7Joi3x_P04S2S4VRWScxpbrZqzvoxi-eQA1g"
+}
+```
+
+</details>
+
+---
+
 ### GET /gql/comment/likers/chunk
 
 Get likers on a comment
@@ -1781,6 +2473,446 @@ Get likers on a comment
     const data = await response.json();
     // Next page: add &end_cursor=... to URL
     ```
+
+---
+
+### GET /gql/highlight/by/id
+
+Return the upstream web GraphQL envelope without serving-viewer fields.
+
+Private and missing highlights use the API's standard error responses. Returns a Highlight object.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `id` | string | Yes | Id |
+
+=== "curl"
+
+    ```bash
+    curl -H "x-access-key: YOUR_TOKEN" \
+      "https://api.hikerapi.com/gql/highlight/by/id?id=18085475671830440"
+    ```
+
+=== "Python (requests)"
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://api.hikerapi.com/gql/highlight/by/id",
+        headers={"x-access-key": "YOUR_TOKEN"},
+        params={"id": "18085475671830440"},
+    )
+    print(response.json())
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+    const response = await fetch(
+      "https://api.hikerapi.com/gql/highlight/by/id?id=18085475671830440",
+      { headers: { "x-access-key": "YOUR_TOKEN" } }
+    );
+    const data = await response.json();
+    ```
+
+<details>
+<summary>Example response</summary>
+
+```json
+{
+  "data": {
+    "xdt_api__v1__feed__reels_media__connection": {
+      "edges": [
+        {
+          "node": {
+            "id": "highlight:18085475671830440",
+            "items": [
+              {
+                "pk": "3773586006193708855",
+                "id": "3773586006193708855_75885841119",
+                "has_audio": true,
+                "ai_label_info": null,
+                "carousel_media": null,
+                "code": "DReeHq0j583",
+                "image_versions2": {
+                  "candidates": [
+                    {
+                      "height": 1138,
+                      "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.71878-15/588154318_728190939725494_5950880813983757081_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=Mzc3MzU4NjAwNjE5MzcwODg1NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IlNUT1JZLnhwaWRzLjY0MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=fA7cn3CKZ_EQ7kNvwH71R3O&_nc_oc=AdpMzQyvdm3b268rgaZOEsUiDI0ZGOKOul20wQYfLdZBG-bj5-_0VbwsJIebzRJ5kS0&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&oh=00_AQMUkQU2l2m5JAKVYCC6q_YxuDKRPyzKOeXCgmuXg9x1GQ&oe=6ADBB69B",
+                      "width": 640
+                    },
+                    {
+                      "height": 854,
+                      "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.71878-15/588154318_728190939725494_5950880813983757081_n.jpg?stp=dst-jpg_e15_p480x480_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=Mzc3MzU4NjAwNjE5MzcwODg1NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IlNUT1JZLnhwaWRzLjY0MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=fA7cn3CKZ_EQ7kNvwH71R3O&_nc_oc=AdpMzQyvdm3b268rgaZOEsUiDI0ZGOKOul20wQYfLdZBG-bj5-_0VbwsJIebzRJ5kS0&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&oh=00_AQPIqTjutmT2JBmuuUG1xidOFmGeg3xJZ8F1o7A8-rwq9g&oe=6ADBB69B",
+                      "width": 480
+                    },
+                    {
+                      "height": 569,
+                      "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.71878-15/588154318_728190939725494_5950880813983757081_n.jpg?stp=dst-jpg_e15_p320x320_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=Mzc3MzU4NjAwNjE5MzcwODg1NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IlNUT1JZLnhwaWRzLjY0MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=fA7cn3CKZ_EQ7kNvwH71R3O&_nc_oc=AdpMzQyvdm3b268rgaZOEsUiDI0ZGOKOul20wQYfLdZBG-bj5-_0VbwsJIebzRJ5kS0&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&oh=00_AQMFzhcY4Tytk_ByGCXlIKsd7NTl_6TJ3SPIHw4ynouq-Q&oe=6ADBB69B",
+                      "width": 320
+                    }
+                  ]
+                },
+                "original_width": 1076,
+                "original_height": 1914,
+                "taken_at": 1764066518,
+                "is_dash_eligible": 1,
+                "number_of_qualities": 4,
+                "video_versions": [
+                  {
+                    "type": 101,
+                    "url": "https://instagram.fsjc1-4.fna.fbcdn.net/o1/v/t2/f2/m78/AQOUjhHv0lGqQdnEa9pFVkGCLHQivW23hFrzQ-TB2B3PJmkSnN-NxgSpslUdeQJ8KwoJqD6eZR_OPbq3LL9dHr0zmBEyTbnCf9Qj034.mp4?_nc_cat=109&_nc_oc=AdpxBRtf_goHnMO0ATzAskY1O8YuJqh2qjg-oVMkAbTPgWkk4WkGPispwEiFrsvRbAQ&_nc_sid=5e9851&_nc_ht=instagram.fsjc1-4.fna.fbcdn.net&_nc_ohc=kqhoSKnDbzoQ7kNvwHlSjXM&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5JTlNUQUdSQU0uU1RPUlkuQzMuNzE2LmRhc2hfYmFzZWxpbmVfMV92MSIsInhwdl9hc3NldF9pZCI6ODU0MTY0MTcwMzQzODg4LCJhc3NldF9hZ2VfZGF5cyI6MzI4LCJ2aV91c2VjYXNlX2lkIjoxMDgyNiwiZHVyYXRpb25fcyI6MjAsIndhdGNoX3RpbWVfcyI6MTM5MTksInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&vs=7c7b1bf68b739e99&_nc_vs=HBksFQIYUWlnX3hwdl9wbGFjZW1lbnRfcGVybWFuZW50X3YyL0U3NDE5QTczMkI3OTAyNjhDRDkzMkFBQTdDNkM2RUExX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhHaWdfeHB2X3JlZWxzX3Blcm1hbmVudF9zcl9wcm9kLzIyMzE2MDE3MDM5ODU4MzBfMjY0MTYyNDkzODUxMzg1OTQ3NS5tcDQVAgLIARIAKAAYABsCiAd1c2Vfb2lsATEScHJvZ3Jlc3NpdmVfcmVjaXBlATEVAAAmoJeg__K2hAMVAigCQzMsF0A0CHKwIMScGBJkYXNoX2Jhc2VsaW5lXzFfdjERAHXoB2WUqQEA&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQOI9ghfaBi19z5F4q3Idk9BgcajLkD6Shpq24k2MhPuyQ&oe=6AD7DB62"
+                  }
+                ],
+                "media_type": 2,
+                "visual_comment_reply_sticker_info": null,
+                "story_hashtags": null,
+                "story_locations": null,
+                "text_post_share_to_ig_story_stickers": null,
+                "story_countdowns": null,
+                "story_questions": null,
+                "story_sliders": null,
+                "link": null,
+                "video_duration": 20.038,
+                "custom_list_info": null,
+                "is_story_edited": false,
+                "product_type": "story",
+                "reshared_story_media_author": null,
+                "audience": null,
+                "has_liked": null,
+                "viewer_count": null,
+                "viewers": [],
+                "can_reshare": true,
+                "story_music_stickers": [
+                  {
+                    "music_asset_info": {
+                      "should_mute_audio": false,
+                      "should_mute_audio_reason": "",
+                      "title": "شو حلوة عيونك (feat. U)",
+                      "display_artist": "زيد فيصل"
+                    },
+                    "id": "18557379073030905"
+                  }
+                ],
+                "user": {
+                  "pk": "75885841119",
+                  "id": "75885841119",
+                  "is_ai_user": null,
+                  "aigm_account_label_info": {
+                    "is_enabled": false
+                  },
+                  "instagram_pk": "75885841119",
+                  "interop_messaging_user_fbid": "17843112720529120"
+                },
+                "inventory_source": null,
+                "carousel_media_count": null,
+                "media_overlay_info": null,
+                "caption": null,
+                "accessibility_caption": null,
+                "organic_tracking_token": "eyJ2ZXJzaW9uIjo1LCJwYXlsb2FkIjp7ImlzX2FuYWx5dGljc190cmFja2VkIjp0cnVlLCJ1dWlkIjoiMTdjYTJhNjQtNzFiZC00ZWUyLTkwZWItZTQ1NTBkNTZmMWJmMzc3MzU4NjAwNjE5MzcwODg1NSIsInNlcnZlcl90b2tlbiI6IjE3OTI0MDg3NzQ2NTd8Mzc3MzU4NjAwNjE5MzcwODg1NXwxODE1MjkyMTUxNHwxMmJlNGRhNmE1NDFhYjhmYzEwZjUwYjFmNDU5ZTEyNGEzNDIwNWZiNjQyYzBiYzgwYmYwNDIyZTc3NTc3YTI1In0sInNpZ25hdHVyZSI6IiJ9",
+                "story_bloks_stickers": null,
+                "story_link_stickers": null,
+                "story_bloks_tappables": null,
+                "story_feed_media": null,
+                "story_cta": null,
+                "reel_media_background": null,
+                "preview": null,
+                "is_paid_partnership": false,
+                "sponsor_tags": null,
+                "wearable_attribution_info": null,
+                "story_app_attribution": null,
+                "has_translation": false,
+                "boosted_status": null,
+                "can_see_insights_as_brand": false,
+                "boost_unavailable_identifier": null,
+                "boost_unavailable_reason": null,
+                "can_viewer_reshare": null,
+                "expiring_at": 1764152918,
+                "ig_media_sharing_disabled": false,
+                "sharing_friction_info": {
+                  "should_have_sharing_friction": false,
+                  "bloks_app_url": null
+                },
+                "can_reply": true,
+                "__typename": "XDTMediaDict"
+              },
+              {
+                "pk": "3777842407359360460",
+                "id": "3777842407359360460_75885841119",
+                "has_audio": true,
+                "ai_label_info": null,
+                "carousel_media": null,
+                "code": "DRtl6dUD63M",
+                "image_versions2": {
+                  "candidates": [
+                    {
+                      "height": 1136,
+                      "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.71878-15/590817360_4261825877472089_6574561034849492592_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=Mzc3Nzg0MjQwNzM1OTM2MDQ2MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IlNUT1JZLnhwaWRzLjY0MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=0AJKH1q2PLoQ7kNvwHS43sN&_nc_oc=AdqW6MW79kqrBTnM6tST9Gd89mwifnrTbjZwhz-KrKHn13vx08xVCfF33M_q8wOe2TA&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&oh=00_AQOU6695jgdHYY64U4Vr2mVFfq2sL-FPNN33OpO9cS0vlg&oe=6ADBCE13",
+                      "width": 640
+                    },
+                    {
+                      "height": 852,
+                      "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.71878-15/590817360_4261825877472089_6574561034849492592_n.jpg?stp=dst-jpg_e15_p480x480_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=Mzc3Nzg0MjQwNzM1OTM2MDQ2MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IlNUT1JZLnhwaWRzLjY0MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=0AJKH1q2PLoQ7kNvwHS43sN&_nc_oc=AdqW6MW79kqrBTnM6tST9Gd89mwifnrTbjZwhz-KrKHn13vx08xVCfF33M_q8wOe2TA&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&oh=00_AQPRvL0ag7cKWxb-nJKM5g5I_0SksQr0__Xoa-NDO4J9cg&oe=6ADBCE13",
+                      "width": 480
+                    },
+                    {
+                      "height": 568,
+                      "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.71878-15/590817360_4261825877472089_6574561034849492592_n.jpg?stp=dst-jpg_e15_p320x320_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=Mzc3Nzg0MjQwNzM1OTM2MDQ2MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IlNUT1JZLnhwaWRzLjY0MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=0AJKH1q2PLoQ7kNvwHS43sN&_nc_oc=AdqW6MW79kqrBTnM6tST9Gd89mwifnrTbjZwhz-KrKHn13vx08xVCfF33M_q8wOe2TA&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&oh=00_AQPifJilM4T9r-Xp1eY7coXR7oU1FxK2sNAh9R409RtSeg&oe=6ADBCE13",
+                      "width": 320
+                    }
+                  ]
+                },
+                "original_width": 1080,
+                "original_height": 1920,
+                "taken_at": 1764573919,
+                "is_dash_eligible": 1,
+                "number_of_qualities": 4,
+                "video_versions": [
+                  {
+                    "type": 101,
+                    "url": "https://instagram.fsjc1-4.fna.fbcdn.net/o1/v/t2/f2/m78/AQPogiv6WD6dMmWOJ_YW-LgacqrkNvV8cYZAau51wre-UFCvuX81LaE8kmXADoKcwwE98LmuPz-tul8-6PRuf_5E0FNXSDS8X3ib7IQ.mp4?_nc_cat=101&_nc_oc=Adq9R1vWZ4NxHmgxF-OTelsFiVQBeg00hydO3wWhohg13SPD_ba3YGcSYiwo_0x6xhc&_nc_sid=5e9851&_nc_ht=instagram.fsjc1-4.fna.fbcdn.net&_nc_ohc=C0QgozySxokQ7kNvwH58mvh&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5JTlNUQUdSQU0uU1RPUlkuQzMuNzIwLmRhc2hfYmFzZWxpbmVfMV92MSIsInhwdl9hc3NldF9pZCI6ODU2NDI1MzczNjM5MDI0LCJhc3NldF9hZ2VfZGF5cyI6MzIyLCJ2aV91c2VjYXNlX2lkIjoxMDgyNiwiZHVyYXRpb25fcyI6MjAsIndhdGNoX3RpbWVfcyI6NzU3NCwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=5ba3ca65d9a21c06&_nc_vs=HBksFQIYUWlnX3hwdl9wbGFjZW1lbnRfcGVybWFuZW50X3YyLzMzNEEyQjRCMkE5QzY5RkEwNDcxNzQ0MDgwMEY5QjgwX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhg6cGFzc3Rocm91Z2hfZXZlcnN0b3JlL0dDLThVQ015Zm1ramNCSURBUEVkdG94a2hsTk9iamxRQVFBRhUCAsgBEgAoABgAGwKIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRUAACbgheGiwrqFAxUCKAJDMywXQDQIcrAgxJwYEmRhc2hfYmFzZWxpbmVfMV92MREAdegHZZSpAQA&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQMSRyDCCNlL5G_oZui0y_9jGAU_5prICV23Qp0fPuSlsg&oe=6AD7E172"
+                  }
+                ],
+                "media_type": 2,
+                "visual_comment_reply_sticker_info": null,
+                "story_hashtags": null,
+                "story_locations": null,
+                "text_post_share_to_ig_story_stickers": null,
+                "story_countdowns": null,
+                "story_questions": null,
+                "story_sliders": null,
+                "link": null,
+                "video_duration": 20.038,
+                "custom_list_info": null,
+                "is_story_edited": false,
+                "product_type": "story",
+                "reshared_story_media_author": null,
+                "audience": null,
+                "has_liked": null,
+                "viewer_count": null,
+                "viewers": [],
+                "can_reshare": true,
+                "story_music_stickers": [
+                  {
+                    "music_asset_info": {
+                      "should_mute_audio": false,
+                      "should_mute_audio_reason": "",
+                      "title": "I Wanna Be",
+                      "display_artist": "Jeamy Smith"
+                    },
+                    "id": "18067356152114001"
+                  }
+                ],
+                "user": {
+                  "pk": "75885841119",
+                  "id": "75885841119",
+                  "is_ai_user": null,
+                  "aigm_account_label_info": {
+                    "is_enabled": false
+                  },
+                  "instagram_pk": "75885841119",
+                  "interop_messaging_user_fbid": "17843112720529120"
+                },
+                "inventory_source": null,
+                "carousel_media_count": null,
+                "media_overlay_info": null,
+                "caption": null,
+                "accessibility_caption": null,
+                "organic_tracking_token": "eyJ2ZXJzaW9uIjo1LCJwYXlsb2FkIjp7ImlzX2FuYWx5dGljc190cmFja2VkIjp0cnVlLCJ1dWlkIjoiMTdjYTJhNjQtNzFiZC00ZWUyLTkwZWItZTQ1NTBkNTZmMWJmMzc3Nzg0MjQwNzM1OTM2MDQ2MCIsInNlcnZlcl90b2tlbiI6IjE3OTI0MDg3NzQ2NTd8Mzc3Nzg0MjQwNzM1OTM2MDQ2MHwxODE1MjkyMTUxNHxhZGQyZmRjMTQ1ZWRmNTc5ZjQ4NWY1MTdkNWEwZjgzZjMyOGMyMTQ2ZDMxYmJlYjBkNTAwNzI2NTYyMDcwNTYyIn0sInNpZ25hdHVyZSI6IiJ9",
+                "story_bloks_stickers": null,
+                "story_link_stickers": null,
+                "story_bloks_tappables": null,
+                "story_feed_media": null,
+                "story_cta": null,
+                "reel_media_background": null,
+                "preview": null,
+                "is_paid_partnership": false,
+                "sponsor_tags": null,
+                "wearable_attribution_info": null,
+                "story_app_attribution": null,
+                "has_translation": false,
+                "boosted_status": null,
+                "can_see_insights_as_brand": false,
+                "boost_unavailable_identifier": null,
+                "boost_unavailable_reason": null,
+                "can_viewer_reshare": null,
+                "expiring_at": 1764660319,
+                "ig_media_sharing_disabled": false,
+                "sharing_friction_info": {
+                  "should_have_sharing_friction": false,
+                  "bloks_app_url": null
+                },
+                "can_reply": true,
+                "__typename": "XDTMediaDict"
+              },
+              {
+                "pk": "3781662754219164838",
+                "id": "3781662754219164838_75885841119",
+                "has_audio": true,
+                "ai_label_info": null,
+                "carousel_media": null,
+                "code": "DR7Kj0ljwSm",
+                "image_versions2": {
+                  "candidates": [
+                    {
+                      "height": 1920,
+                      "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.82787-15/589180754_17865497277529120_762840569170618060_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=Mzc4MTY2Mjc1NDIxOTE2NDgzOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IlNUT1JZLnhwaWRzLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMifQ%3D%3D&_nc_ohc=BwtdAcU2--cQ7kNvwGzH9WW&_nc_oc=Adp3SVzqlf8SAscdYHEiGAFXffeakWuXN6TCGzHMYYkvkW8Y65G1MfBCexlfOhJaCb8&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&oh=00_AQNibb6rYqI2PtW8-kpqXrVZSmNuL-XtMzduwTa90z9hFg&oe=6ADBE0DD",
+                      "width": 1080
+                    },
+                    {
+                      "height": 1280,
+                      "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.82787-15/589180754_17865497277529120_762840569170618060_n.jpg?stp=dst-jpg_e35_p720x720_sh2.08_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=Mzc4MTY2Mjc1NDIxOTE2NDgzOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IlNUT1JZLnhwaWRzLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMifQ%3D%3D&_nc_ohc=BwtdAcU2--cQ7kNvwGzH9WW&_nc_oc=Adp3SVzqlf8SAscdYHEiGAFXffeakWuXN6TCGzHMYYkvkW8Y65G1MfBCexlfOhJaCb8&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&oh=00_AQNtmletzltAYv0UF6-7OUDG4V8g8OwKDFQe_ZkiX2dj5Q&oe=6ADBE0DD",
+                      "width": 720
+                    },
+                    {
+                      "height": 1138,
+                      "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.82787-15/589180754_17865497277529120_762840569170618060_n.jpg?stp=dst-jpg_e35_p640x640_sh2.08_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=Mzc4MTY2Mjc1NDIxOTE2NDgzOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IlNUT1JZLnhwaWRzLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMifQ%3D%3D&_nc_ohc=BwtdAcU2--cQ7kNvwGzH9WW&_nc_oc=Adp3SVzqlf8SAscdYHEiGAFXffeakWuXN6TCGzHMYYkvkW8Y65G1MfBCexlfOhJaCb8&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&oh=00_AQOC2y3uHFPvPFDoeR6tG6r8stA-WQ9WChDbwPkTUp8zfA&oe=6ADBE0DD",
+                      "width": 640
+                    }
+                  ]
+                },
+                "original_width": 720,
+                "original_height": 1280,
+                "taken_at": 1765029351,
+                "is_dash_eligible": 1,
+                "number_of_qualities": 2,
+                "video_versions": [
+                  {
+                    "type": 101,
+                    "url": "https://instagram.fsjc1-4.fna.fbcdn.net/o1/v/t2/f2/m367/AQME0hIlcbFDs4o0lZftSiyZuiATBBVIVKbrizB_x00a8WtDJ_TO4OuSoI87SUQk4lwDHmr4XfsKFboq_g6E_RduvlcKW4THyoL94Yk.mp4?_nc_cat=101&_nc_oc=Adq-5hxPSKc8LMc6Jlum1sS6u1Ab4CIuYvqFNG5v9If6XOkomL-X8oDBqrXvA0wkD_8&_nc_sid=5e9851&_nc_ht=instagram.fsjc1-4.fna.fbcdn.net&_nc_ohc=mq0qpxajyoEQ7kNvwEBCLBp&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5JTlNUQUdSQU0uU1RPUlkuQzMuNzIwLmRhc2hfYmFzZWxpbmVfMV92MSIsInhwdl9hc3NldF9pZCI6MTIyMDExNTMzOTk3OTU2MCwiYXNzZXRfYWdlX2RheXMiOjMxNiwidmlfdXNlY2FzZV9pZCI6MTA4MjYsImR1cmF0aW9uX3MiOjIwLCJ3YXRjaF90aW1lX3MiOjU5MjEsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&vs=c554711c53aef020&_nc_vs=HBksFQIYQGlnX2VwaGVtZXJhbC8xMTRFREEwM0Q2QjA4MjEzMDcxNzIzMEZCNDE3MkZCM192aWRlb19kYXNoaW5pdC5tcDQVAALIARIAFQIYOnBhc3N0aHJvdWdoX2V2ZXJzdG9yZS9HQkNwYUNPQ1NzOTVHUVlEQUNMUnl0SHNkNWNXYmpsUUFRQUYVAgLIARIAKAAYABsCiAd1c2Vfb2lsATEScHJvZ3Jlc3NpdmVfcmVjaXBlATEVAAAm0Kzl1ofsqgQVAigCQzMsF0A0AAAAAAAAGBJkYXNoX2Jhc2VsaW5lXzFfdjERAHXoB2WUqQEA&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQNF8SQssL4XIM6FROSWveySag6b0mqTSh_V1_r4-lt-Tw&oe=6ADBD336"
+                  }
+                ],
+                "media_type": 2,
+                "visual_comment_reply_sticker_info": null,
+                "story_hashtags": null,
+                "story_locations": null,
+                "text_post_share_to_ig_story_stickers": null,
+                "story_countdowns": null,
+                "story_questions": null,
+                "story_sliders": null,
+                "link": null,
+                "video_duration": 20.015,
+                "custom_list_info": null,
+                "is_story_edited": false,
+                "product_type": "story",
+                "reshared_story_media_author": null,
+                "audience": null,
+                "has_liked": null,
+                "viewer_count": null,
+                "viewers": [],
+                "can_reshare": true,
+                "story_music_stickers": [
+                  {
+                    "music_asset_info": {
+                      "should_mute_audio": false,
+                      "should_mute_audio_reason": "",
+                      "title": "Teabet Menak",
+                      "display_artist": "Elissa"
+                    },
+                    "id": "18086657872999177"
+                  }
+                ],
+                "user": {
+                  "pk": "75885841119",
+                  "id": "75885841119",
+                  "is_ai_user": null,
+                  "aigm_account_label_info": {
+                    "is_enabled": false
+                  },
+                  "instagram_pk": "75885841119",
+                  "interop_messaging_user_fbid": "17843112720529120"
+                },
+                "inventory_source": null,
+                "carousel_media_count": null,
+                "media_overlay_info": null,
+                "caption": null,
+                "accessibility_caption": null,
+                "organic_tracking_token": "eyJ2ZXJzaW9uIjo1LCJwYXlsb2FkIjp7ImlzX2FuYWx5dGljc190cmFja2VkIjp0cnVlLCJ1dWlkIjoiMTdjYTJhNjQtNzFiZC00ZWUyLTkwZWItZTQ1NTBkNTZmMWJmMzc4MTY2Mjc1NDIxOTE2NDgzOCIsInNlcnZlcl90b2tlbiI6IjE3OTI0MDg3NzQ2NTd8Mzc4MTY2Mjc1NDIxOTE2NDgzOHwxODE1MjkyMTUxNHw5OWU2ZmQ2MmU4ZWI0NDFlZGVlMGRhODIyMmJhMzZmZjUwZjk1NGQ1MDExM2NiZDdhOTM4ZGE0MzFkMTM1ODVkIn0sInNpZ25hdHVyZSI6IiJ9",
+                "story_bloks_stickers": null,
+                "story_link_stickers": null,
+                "story_bloks_tappables": null,
+                "story_feed_media": null,
+                "story_cta": null,
+                "reel_media_background": null,
+                "preview": null,
+                "is_paid_partnership": false,
+                "sponsor_tags": null,
+                "wearable_attribution_info": null,
+                "story_app_attribution": null,
+                "has_translation": false,
+                "boosted_status": null,
+                "can_see_insights_as_brand": false,
+                "boost_unavailable_identifier": null,
+                "boost_unavailable_reason": null,
+                "can_viewer_reshare": null,
+                "expiring_at": 1765115751,
+                "ig_media_sharing_disabled": false,
+                "sharing_friction_info": {
+                  "should_have_sharing_friction": false,
+                  "bloks_app_url": null
+                },
+                "can_reply": true,
+                "__typename": "XDTMediaDict"
+              }
+            ],
+            "unviewable_authors_infos": [],
+            "user": {
+              "__typename": "XDTUserDict",
+              "pk": "75885841119",
+              "id": "75885841119",
+              "interop_messaging_user_fbid": "17843112720529120",
+              "username": "salwaaa_ki",
+              "profile_pic_url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.82787-19/849772612_17917312242529120_6052971261470192571_n.jpg?stp=dst-jpg_s150x150_tt6&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLmRqYW5nby4xMDgwLmMyIn0&_nc_ht=instagram.fsjc1-4.fna.fbcdn.net&_nc_cat=1&_nc_oc=Q6cZ2gE901Gy4liQhL8fI2hM5Y1TBK0Dfqr99assYVxqpiSobjyT3bniGyn8r9mSaOLwzLE&_nc_ohc=74EpWOxEWnsQ7kNvwGLFuob&_nc_gid=U9xilmc17p3MgCh8pf4uyg&edm=APs17CUBAAAA&ccb=7-5&oh=00_AQOHIlBxcFvKBmH6Ms6nGu5DgVp4ClLp2OUTIozuJoxwkA&oe=6ADBB5B1&_nc_sid=10d13b",
+              "is_private": false,
+              "user_id": "75885841119",
+              "is_verified": true,
+              "aigm_account_label_info": {
+                "attribution_label_text": null,
+                "is_auto_detected": false,
+                "is_enabled": false,
+                "is_manually_enabled": false
+              },
+              "transparency_label": null,
+              "transparency_product": null,
+              "transparency_product_enabled": false
+            },
+            "seen": null,
+            "reel_type": "highlight_reel",
+            "cover_media": {
+              "cropped_image_version": {
+                "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.82787-15/788574778_17909700327529120_54279256402145556_n.jpg?stp=c0.513.1080.1081a_dst-jpg_e15_s150x150_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IlNUT1JZLnhwaWRzLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMifQ%3D%3D&_nc_ohc=lmC_8cIncj8Q7kNvwEI9g4i&_nc_oc=Adru8hMOPAJRM5ya16EKVuy-OtnHdIV5hPowLA4mMA2sMVf5Ppch3ozDW2XYo-E8dUw&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=U9xilmc17p3MgCh8pf4uyg&_nc_ss=706a8&oh=00_AQPKc4iSpsd5hr557iTlStRliWcTvLjKSvlGzX5yAVmfPw&oe=6ADBB71C"
+              },
+              "full_image_version": null
+            },
+            "title": "me 🦋",
+            "can_reshare": true,
+            "latest_reel_media": 1788954910,
+            "muted": null,
+            "__typename": "XDTReelDict"
+          },
+          "cursor": null
+        }
+      ],
+      "page_info": {
+        "end_cursor": "highlight:18085475671830440",
+        "has_next_page": false,
+        "has_previous_page": false,
+        "start_cursor": "highlight:18085475671830440"
+      }
+    }
+  },
+  "extensions": {
+    "server_metadata": {
+      "request_start_time_ms": 1792408772738,
+      "time_at_flush_ms": 1792408775619
+    },
+    "is_final": true
+  }
+}
+```
+
+</details>
 
 ---
 
@@ -3241,6 +4373,137 @@ Get user clips. Returns a list of Media objects (Reels).
   ],
   "QVFCWGNtMTAzWDZLY3lvRk8wSFdDX3VTcDRrbDhmV3lCcXBaZGVaekU1azZ6SG9WWmZyaUJRZzNKb2MzcmJObm5TdzNJRjhoN2FOS3R3WEFRVjluZ2Zzcg=="
 ]
+```
+
+</details>
+
+---
+
+### GET /gql/user/highlights
+
+Return the paginated web GraphQL envelope inside ``response``.
+
+Serving-viewer fields are omitted. Private and missing users use the API's
+standard error responses. Returns a list of Highlight objects.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `user_id` | string | Yes | User Id |
+| `page_id` | string | No | Use next_page_id from the previous response |
+| `count` | integer | No | Requested page size; Instagram may return a different size |
+
+=== "curl"
+
+    ```bash
+    curl -H "x-access-key: YOUR_TOKEN" \
+      "https://api.hikerapi.com/gql/user/highlights?user_id=25025320"
+    # Next page: add &page_id=... from previous response
+    ```
+
+=== "Python (requests)"
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://api.hikerapi.com/gql/user/highlights",
+        headers={"x-access-key": "YOUR_TOKEN"},
+        params={"user_id": "25025320"},
+    )
+    # Next page: add "page_id": "..." to params
+    print(response.json())
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+    const response = await fetch(
+      "https://api.hikerapi.com/gql/user/highlights?user_id=25025320",
+      { headers: { "x-access-key": "YOUR_TOKEN" } }
+    );
+    const data = await response.json();
+    // Next page: add &page_id=... to URL
+    ```
+
+<details>
+<summary>Example response</summary>
+
+```json
+{
+  "response": {
+    "data": {
+      "highlights": {
+        "edges": [
+          {
+            "node": {
+              "id": "highlight:18223279177302854",
+              "title": "close friends",
+              "cover_media": {
+                "cropped_image_version": {
+                  "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.71878-15/756700225_1653985762331725_8429300849500507026_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ccb=7-5&_nc_sid=acbce5&_nc_ohc=y9B4jqUTvEkQ7kNvwEBgJVM&_nc_oc=AdqcOLq9Iw84APRwKveAynayd9Nq54U0_hsucD6qJ_xGo_mdiaN6pxQW6Py-D8BmJsQ&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=RBI4i1r0F6haVghgtmDZbQ&_nc_ss=706a8&oh=00_AQO17PGe5T3ZpuJHB70q-rHnh8nPF1R6x3WGNdEHkK1rWw&oe=6ADBB4BE"
+                }
+              },
+              "user": {
+                "username": "instagram",
+                "id": "25025320"
+              },
+              "__typename": "XDTReelDict"
+            },
+            "cursor": ""
+          },
+          {
+            "node": {
+              "id": "highlight:18612622252018257",
+              "title": "🎤🎶🎸",
+              "cover_media": {
+                "cropped_image_version": {
+                  "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.71878-15/755867844_1751720619182762_5430881549273743299_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ccb=7-5&_nc_sid=acbce5&_nc_ohc=gyjlB1gMi7oQ7kNvwFHWE3W&_nc_oc=Adpf-KvTuWUpFEPEJFDgQ-_QwMeRNurzBfLYPgPHFt92H7PnTf8-GUMhYLmF0ysVhJo&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=RBI4i1r0F6haVghgtmDZbQ&_nc_ss=706a8&oh=00_AQNflGtXY1qBJsDTGEQaTZlosTs-7aHNXag3wPSC4vxmAA&oe=6ADBB8EF"
+                }
+              },
+              "user": {
+                "username": "instagram",
+                "id": "25025320"
+              },
+              "__typename": "XDTReelDict"
+            },
+            "cursor": ""
+          },
+          {
+            "node": {
+              "id": "highlight:18029499352961095",
+              "title": "what’s new",
+              "cover_media": {
+                "cropped_image_version": {
+                  "url": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.71878-15/755331856_1609699020573638_4426177467586352650_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ccb=7-5&_nc_sid=acbce5&_nc_ohc=vCxJClyO6J8Q7kNvwHAi8bZ&_nc_oc=Adpgx2HSWgTeik6tPsTtuS-7XRAR8PP6-Zx0kG7uul6uAkcATqKPtKlNWKbwi-V0H5g&_nc_zt=23&_nc_ht=instagram.fsjc1-4.fna&_nc_gid=RBI4i1r0F6haVghgtmDZbQ&_nc_ss=706a8&oh=00_AQNp4XEW2Sy4pnc53omjODGObw_fPlQV0jFSjTxaFdeDNg&oe=6ADBE573"
+                }
+              },
+              "user": {
+                "username": "instagram",
+                "id": "25025320"
+              },
+              "__typename": "XDTReelDict"
+            },
+            "cursor": ""
+          }
+        ],
+        "page_info": {
+          "end_cursor": null,
+          "has_next_page": false,
+          "has_previous_page": false,
+          "start_cursor": null
+        }
+      }
+    },
+    "extensions": {
+      "server_metadata": {
+        "request_start_time_ms": 1792408768983,
+        "time_at_flush_ms": 1792408769285
+      },
+      "is_final": true
+    }
+  },
+  "next_page_id": null
+}
 ```
 
 </details>
@@ -5519,6 +6782,316 @@ Get user media reposts
     }
   },
   "status": "ok"
+}
+```
+
+</details>
+
+---
+
+### GET /gql/user/stories
+
+Return the upstream web GraphQL envelope without serving-viewer fields.
+
+Private and missing users use the API's standard error responses. Returns a list of Story objects.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `user_id` | string | Yes | User Id |
+
+=== "curl"
+
+    ```bash
+    curl -H "x-access-key: YOUR_TOKEN" \
+      "https://api.hikerapi.com/gql/user/stories?user_id=787132"
+    ```
+
+=== "Python (requests)"
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://api.hikerapi.com/gql/user/stories",
+        headers={"x-access-key": "YOUR_TOKEN"},
+        params={"user_id": "787132"},
+    )
+    print(response.json())
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+    const response = await fetch(
+      "https://api.hikerapi.com/gql/user/stories?user_id=787132",
+      { headers: { "x-access-key": "YOUR_TOKEN" } }
+    );
+    const data = await response.json();
+    ```
+
+<details>
+<summary>Example response</summary>
+
+```json
+{
+  "data": {
+    "xdt_api__v1__feed__reels_media": {
+      "reels_media": [
+        {
+          "id": "787132",
+          "reel_type": "user_reel",
+          "items": [
+            {
+              "id": "4010799462782954001_787132",
+              "original_height": 1334,
+              "original_width": 750,
+              "image_versions2": {
+                "candidates": [
+                  {
+                    "url": "https://scontent-sjc3-1.cdninstagram.com/...",
+                    "height": 1334,
+                    "width": 750
+                  },
+                  {
+                    "url": "https://scontent-sjc3-1.cdninstagram.com/...",
+                    "height": 1138,
+                    "width": 640
+                  },
+                  {
+                    "url": "https://scontent-sjc3-1.cdninstagram.com/...",
+                    "height": 854,
+                    "width": 480
+                  }
+                ]
+              },
+              "media_type": 1,
+              "pk": "4010799462782954001",
+              "has_audio": null,
+              "story_music_stickers": null,
+              "ai_label_info": null,
+              "carousel_media": null,
+              "code": "DepONx8gWoR",
+              "taken_at": 1792344578,
+              "is_dash_eligible": null,
+              "number_of_qualities": null,
+              "video_versions": null,
+              "visual_comment_reply_sticker_info": null,
+              "story_bloks_stickers": null,
+              "story_hashtags": null,
+              "story_locations": null,
+              "text_post_share_to_ig_story_stickers": null,
+              "story_countdowns": null,
+              "story_questions": null,
+              "story_sliders": null,
+              "link": null,
+              "video_duration": null,
+              "custom_list_info": null,
+              "is_story_edited": false,
+              "product_type": "story",
+              "reshared_story_media_author": null,
+              "story_app_attribution": null,
+              "audience": null,
+              "has_liked": null,
+              "viewer_count": null,
+              "viewers": [],
+              "can_reshare": true,
+              "__typename": "XDTMediaDict",
+              "user": {
+                "pk": "787132",
+                "id": "787132",
+                "is_ai_user": null,
+                "aigm_account_label_info": {
+                  "is_enabled": false
+                },
+                "instagram_pk": "787132",
+                "interop_messaging_user_fbid": "113671860027320"
+              },
+              "inventory_source": null,
+              "carousel_media_count": null,
+              "media_overlay_info": null,
+              "caption": null,
+              "accessibility_caption": null,
+              "organic_tracking_token": "eyJ2ZXJzaW9uIjo1LCJwYXlsb2FkIjp7ImlzX2FuYWx5dGljc190cmFja2VkIjp0cnVlLCJ1dWlkIjoiMTVlMThmNmYtODUzOC00YWZiLWE1ZDUtNmJlNDRhNDMzYWZmNDAxMDc5OTQ2Mjc4Mjk1NDAwMSIsInNlcnZlcl90b2tlbiI6IjE3OTI0MDg3NjUyNzB8NDAxMDc5OTQ2Mjc4Mjk1NDAwMXwzNTU0ODk4MTQ2NnxiMTY0NWU4Y2I0NDFjYTU3OWJmOTJiZjlhYTIzOTNmNWRjM2ViZWNjNzY3YzhkMDRjNzMwNDZmMDFmNjQ5ZGM0In0sInNpZ25hdHVyZSI6IiJ9",
+              "story_link_stickers": [
+                {
+                  "x": 0.49960883270048,
+                  "y": 0.2632238437593,
+                  "width": 0.34321766540095,
+                  "height": 0.05418381945264,
+                  "rotation": 0,
+                  "story_link": {
+                    "url": "https://l.instagram.com/?u=https%3A%2F%2Fwww.nationalgeographic.com%2Fhealth%2Farticle%2Fintrinsic-cardiac-nervous-system-mini-brain%3Fcmpid%3Dorg%253Dngp%253A%253Amc%253Dsocial%253A%253Asrc%253Dinstagram%253A%253Acmp%253Deditorial%253A%253Aadd%253Digs20261018health-intrinsiccardiacnervoussystemminibrainpremiumstandardstatichedcard%26fbclid%3DPAZXh0bgNhZW0CMTEAcGRvZgRzcnRjBmFwcF9pZAwyNTYyODEwNDA1NTgAAafgUSiS_wJ6RpK3uznA7nXoEqbV9mMe2zwcSPDfnjEIMiwqIH7UWJeEiI1D8Q_aem_27NkTmaNXKg_J3GN52Jfiw&e=AUBXUGsvlyRA1cTmXT8XUAReSXWZ9cjFMR91fhYJSvO4w-Htt0fxYgv4lO1H8t1H6vCH50e-llJy02PwnH4QtHrax9_gdtE5qU7JWE09Yg"
+                  },
+                  "id": "18130431910695800"
+                }
+              ],
+              "story_bloks_tappables": null,
+              "story_feed_media": null,
+              "story_cta": null,
+              "reel_media_background": null,
+              "preview": null,
+              "expiring_at": 1792430978,
+              "is_paid_partnership": false,
+              "sponsor_tags": null,
+              "wearable_attribution_info": null,
+              "has_translation": false,
+              "boosted_status": null,
+              "can_see_insights_as_brand": false,
+              "boost_unavailable_identifier": null,
+              "boost_unavailable_reason": null,
+              "can_viewer_reshare": null,
+              "ig_media_sharing_disabled": false,
+              "sharing_friction_info": {
+                "should_have_sharing_friction": false,
+                "bloks_app_url": null
+              },
+              "can_reply": false
+            },
+            {
+              "id": "4011301822208738497_787132",
+              "original_height": 2000,
+              "original_width": 1125,
+              "image_versions2": {
+                "candidates": [
+                  {
+                    "url": "https://scontent-sjc3-1.cdninstagram.com/...",
+                    "height": 2000,
+                    "width": 1125
+                  },
+                  {
+                    "url": "https://scontent-sjc3-1.cdninstagram.com/...",
+                    "height": 1280,
+                    "width": 720
+                  },
+                  {
+                    "url": "https://scontent-sjc3-1.cdninstagram.com/...",
+                    "height": 1138,
+                    "width": 640
+                  }
+                ]
+              },
+              "media_type": 1,
+              "pk": "4011301822208738497",
+              "has_audio": null,
+              "story_music_stickers": null,
+              "ai_label_info": null,
+              "carousel_media": null,
+              "code": "DerAcEnoQTB",
+              "taken_at": 1792404459,
+              "is_dash_eligible": null,
+              "number_of_qualities": null,
+              "video_versions": null,
+              "visual_comment_reply_sticker_info": null,
+              "story_bloks_stickers": null,
+              "story_hashtags": null,
+              "story_locations": null,
+              "text_post_share_to_ig_story_stickers": null,
+              "story_countdowns": null,
+              "story_questions": null,
+              "story_sliders": null,
+              "link": null,
+              "video_duration": null,
+              "custom_list_info": null,
+              "is_story_edited": false,
+              "product_type": "story",
+              "reshared_story_media_author": null,
+              "story_app_attribution": null,
+              "audience": null,
+              "has_liked": null,
+              "viewer_count": null,
+              "viewers": [],
+              "can_reshare": true,
+              "__typename": "XDTMediaDict",
+              "user": {
+                "pk": "787132",
+                "id": "787132",
+                "is_ai_user": null,
+                "aigm_account_label_info": {
+                  "is_enabled": false
+                },
+                "instagram_pk": "787132",
+                "interop_messaging_user_fbid": "113671860027320"
+              },
+              "inventory_source": null,
+              "carousel_media_count": null,
+              "media_overlay_info": null,
+              "caption": null,
+              "accessibility_caption": null,
+              "organic_tracking_token": "eyJ2ZXJzaW9uIjo1LCJwYXlsb2FkIjp7ImlzX2FuYWx5dGljc190cmFja2VkIjp0cnVlLCJ1dWlkIjoiMTVlMThmNmYtODUzOC00YWZiLWE1ZDUtNmJlNDRhNDMzYWZmNDAxMTMwMTgyMjIwODczODQ5NyIsInNlcnZlcl90b2tlbiI6IjE3OTI0MDg3NjUyNzB8NDAxMTMwMTgyMjIwODczODQ5N3wzNTU0ODk4MTQ2NnxmMDYwMDM5NWRlMWRjNGEzNDc5OWM0NWRhODkyODU1MzgwYjNiYjJjZTI1NDRjODk5ZTM3OGZjYzMxMWE2ZTcwIn0sInNpZ25hdHVyZSI6IiJ9",
+              "story_link_stickers": [
+                {
+                  "x": 0.5,
+                  "y": 0.2645,
+                  "width": 0.43220757490794,
+                  "height": 0.068345180368423,
+                  "rotation": 0,
+                  "story_link": {
+                    "url": "https://l.instagram.com/?u=https%3A%2F%2Fwww.nationalgeographic.com%2Fpremium%2Farticle%2Fappalachian-mountains-ancient-geology-modern-horror-stories%3Fcmpid%3Dorg%253Dngp%253A%253Amc%253Dsocial%253A%253Asrc%253Dinstagram%253A%253Acmp%253Deditorial%253A%253Aadd%253Digs20261019environment-hauntedappalachiapremiumstandardstatichedcard%26fbclid%3DPAZXh0bgNhZW0CMTEAcGRvZgRzcnRjBmFwcF9pZAwyNTYyODEwNDA1NTgAAac39O83Oalu1lpNOMMIP6CqDYNIZW6DNfTwQNiBurBiHLWtuj5ydql5jE-uyg_aem_l-1DZeRNx4rIdZ2Zd3xmDA&e=AUDdqdj2DI2pW5m_ggP8aPr4WYwjyKH3qBa_JxhbOFdmoF4z7l_S4h1dL-iF4u9la6xKo4r8Q4ArrB8XajxlTl8CiHJKaa9iB0kTeQD-rg"
+                  },
+                  "id": "18134289820668689"
+                }
+              ],
+              "story_bloks_tappables": null,
+              "story_feed_media": null,
+              "story_cta": null,
+              "reel_media_background": null,
+              "preview": null,
+              "expiring_at": 1792490859,
+              "is_paid_partnership": false,
+              "sponsor_tags": null,
+              "wearable_attribution_info": null,
+              "has_translation": false,
+              "boosted_status": null,
+              "can_see_insights_as_brand": false,
+              "boost_unavailable_identifier": null,
+              "boost_unavailable_reason": null,
+              "can_viewer_reshare": null,
+              "ig_media_sharing_disabled": false,
+              "sharing_friction_info": {
+                "should_have_sharing_friction": false,
+                "bloks_app_url": null
+              },
+              "can_reply": false
+            }
+          ],
+          "user": {
+            "pk": "787132",
+            "id": "787132",
+            "username": "natgeo",
+            "__typename": "XDTUserDict",
+            "interop_messaging_user_fbid": "113671860027320",
+            "user_id": "787132",
+            "profile_pic_url": "https://scontent-sjc3-1.cdninstagram.com/...",
+            "is_private": false,
+            "is_verified": true,
+            "aigm_account_label_info": {
+              "attribution_label_text": null,
+              "is_auto_detected": false,
+              "is_enabled": false,
+              "is_manually_enabled": false
+            },
+            "transparency_label": null,
+            "transparency_product": null,
+            "transparency_product_enabled": false
+          },
+          "seen": 0,
+          "cover_media": null,
+          "title": null,
+          "can_reshare": true,
+          "latest_reel_media": 1792404459,
+          "muted": null
+        }
+      ],
+      "unviewable_authors_infos": []
+    }
+  },
+  "extensions": {
+    "server_metadata": {
+      "request_start_time_ms": 1792408765013,
+      "time_at_flush_ms": 1792408765342
+    },
+    "is_final": true
+  }
 }
 ```
 

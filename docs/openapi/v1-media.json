@@ -56,7 +56,7 @@
     "/v1/media/comments/chunk": {
       "get": {
         "summary": "Get media comments (one request return 15 comments)",
-        "description": "Get comments on a media. Returns a list of Comment objects.",
+        "description": "Get comments on a media.\n\nFor new paginated comment integrations, prefer `/v2/media/comments`.\nRead comments from `response.comments`, then pass the returned\n`next_page_id` as `page_id` in the next request.\n\nMigration requires adapting the response format: this v1 endpoint returns\n`[comments, next_min_id, next_max_id]`, while v2 returns an object with\n`response` and `next_page_id`. Start a new pagination chain on v2; do not\nreuse a v1 cursor. This v1 endpoint remains available. Returns a list of Comment objects.",
         "operationId": "media_comments_chunk_v1_media_comments_chunk_get",
         "parameters": [
           {

@@ -141,91 +141,6 @@
         }
       }
     },
-    "/v1/user/medias/chunk": {
-      "get": {
-        "summary": "User Medias Chunk",
-        "description": "Get part of user medias with cursor. Returns a list of Media objects.",
-        "operationId": "user_medias_chunk_v1_user_medias_chunk_get",
-        "parameters": [
-          {
-            "name": "user_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "User Id"
-            }
-          },
-          {
-            "name": "end_cursor",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "End Cursor"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "prefixItems": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Media"
-                      }
-                    },
-                    {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  ],
-                  "minItems": 2,
-                  "maxItems": 2,
-                  "title": "Response User Medias Chunk V1 User Medias Chunk Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nmedias, end_cursor = await cl.user_medias_chunk_v1(\n    user_id=\"123123\", end_cursor=None\n)\n",
-            "label": "Python"
-          }
-        ],
-        "required": false
-      }
-    },
     "/v1/user/clips/chunk": {
       "get": {
         "summary": "User Clips Chunk",
@@ -816,6 +731,92 @@
         "required": false
       }
     },
+    "/v1/user/medias/chunk": {
+      "get": {
+        "summary": "Deprecated: may return 404 for existing accounts; use /g2/user/medias",
+        "description": "This endpoint is deprecated. Use `GET /g2/user/medias` to retrieve a user's profile media.\n\n**Warning:** this endpoint can intermittently return HTTP 404 (`Entries not found`) even for an existing public Instagram account with posts, including on the first page without `end_cursor`. A 404 from this endpoint does not by itself prove that the account does not exist or has no posts.\n\n**Migration:** call `/g2/user/medias?user_id=<user_id>&flat=true`. The response is an object with `response` and `next_page_id`, not the `[medias, end_cursor]` array returned here. Read media from `response.items` and pass the top-level `next_page_id` as the `next_page_id` query parameter for the next page. Restart pagination without a cursor when switching endpoints; do not reuse a v1 `end_cursor` or the nested `response.next_max_id`. A g2 page holds up to 9 media (12 here), so expect more pages. Media fields may differ; adapt the client to the g2 response. Returns a list of Media objects.",
+        "operationId": "user_medias_chunk_v1_user_medias_chunk_get",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "end_cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Media"
+                      }
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "title": "Response User Medias Chunk V1 User Medias Chunk Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Python",
+            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nmedias, end_cursor = await cl.user_medias_chunk_v1(\n    user_id=\"123123\", end_cursor=None\n)\n",
+            "label": "Python"
+          }
+        ],
+        "required": false
+      }
+    },
     "/v1/user/web_profile_info": {
       "get": {
         "summary": "WARNING: Deprecated. Instagram returns ~90% false UserNotFound since Feb 2, 2026. Use /gql/user/web_profile_info instead (accepts numeric user ID, much more reliable).",
@@ -1110,7 +1111,7 @@
     },
     "/v1/user/medias": {
       "get": {
-        "summary": "WARNING: Use /v2/user/medias (better) or /v1/user/medias/chunk. Get user medias - first page",
+        "summary": "WARNING: Use /g2/user/medias. Get user medias - first page",
         "description": "Get user medias. Returns a list of Media objects.",
         "operationId": "user_medias_v1_user_medias_get",
         "deprecated": true,
