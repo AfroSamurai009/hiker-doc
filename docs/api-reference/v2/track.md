@@ -4285,12 +4285,12 @@ These endpoints are deprecated — use the recommended alternatives. Retired one
 ### ~~GET /v3/fbsearch/reels~~
 
 !!! warning
-    Deprecated due to pagination issues with duplicate results
+    Gone: use /gql/topsearch (mostly reels)
 
 ### ~~GET /v3/fbsearch/topsearch~~
 
 !!! warning
-    Prefer using /gql/topsearch as this endpoint has pagination issues with duplicate results
+    Gone: use /gql/topsearch
 
 ---
 

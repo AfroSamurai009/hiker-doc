@@ -176,6 +176,14 @@ ENDPOINT_PARAMS = {
     # Highlight — v2
     "/v2/highlight/by/id": {"id": HIGHLIGHT_ID},
     "/gql/highlight/by/id": {"id": HIGHLIGHT_ID},
+    "/g2/hashtag/medias": {"name": HASHTAG_NAME},
+    "/g2/user/followers/search": {"user_id": USER_PK, "query": "john"},
+    "/g2/user/following/search": {"user_id": USER_PK, "query": "a"},
+    "/g2/user/posts": {"username": USER_USERNAME},
+    "/g2/user/tagged": {"user_id": USER_PK},
+    "/g2/media/comments": {"media_id": RICH_MEDIA_ID},
+    "/g2/location/web/by/id": {"location_id": LOCATION_PK},
+    "/gql/user/stories/typed": {"user_id": USER_PK},
     # Share — v1
     "/v1/share/by/code": {"code": "aGlnaGxpZ2h0OjE3ODkzMjA5ODI1MjgxMjIx"},
     "/v1/share/by/url": {"url": SHARE_URL},

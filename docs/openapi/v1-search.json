@@ -975,6 +975,12 @@
             ],
             "title": "Is Private"
           },
+          "stories": {
+            "items": {},
+            "type": "array",
+            "title": "Stories",
+            "default": []
+          },
           "is_verified": {
             "anyOf": [
               {

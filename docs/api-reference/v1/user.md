@@ -1220,12 +1220,20 @@ Get user medias. Returns a list of Media objects.
 
 ### GET /v1/user/search/followers
 
-Search users by followers. Returns matching User objects.
+Search users by followers.
+
+Recommended: `/g2/user/followers/search` — the way the Instagram app does it
+now, with pagination.
+
+If a whole username is not found, search by a part of it without the
+leading and trailing `.` and `_` (for `_.john.doe._` search `john`):
+Instagram can return nothing for such a username even when that account
+is a follower. Returns matching User objects.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `query` | string | Yes | Query |
+| `query` | string | Yes | Part of a username or full name; drop `.` and `_` at the edges |
 | `force` | boolean | No | Skip account privacy check |
 
 === "curl"
@@ -1308,12 +1316,20 @@ Search users by followers. Returns matching User objects.
 
 ### GET /v1/user/search/following
 
-Search users by following users. Returns matching User objects.
+Search users by following users.
+
+Recommended: `/g2/user/following/search` — the way the Instagram app does it
+now, with pagination.
+
+If a whole username is not found, search by a part of it without the
+leading and trailing `.` and `_` (for `_.john.doe._` search `john`):
+Instagram can return nothing for such a username even when the user
+follows that account. Returns matching User objects.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `query` | string | Yes | Query |
+| `query` | string | Yes | Part of a username or full name; drop `.` and `_` at the edges |
 | `force` | boolean | No | Skip account privacy check |
 
 === "curl"

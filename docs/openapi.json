@@ -8,18 +8,18 @@
       "name": "Pricing",
       "url": "https://hikerapi.com/pricing"
     },
-    "version": "1.8.3"
+    "version": "1.8.4"
   },
   "paths": {
-    "/v2/fbsearch/topsearch": {
+    "/gql/topsearch": {
       "get": {
         "tags": [
           "Top 5",
           "Search"
         ],
-        "summary": "Fbsearch Top",
-        "description": "Search top content by keyword",
-        "operationId": "fbsearch_top_v2_fbsearch_topsearch_get",
+        "summary": "Topsearch",
+        "description": "Search top content by keyword.\n\nReturns top accounts AND top media interleaved in one stream \u2014\ndiscriminate by `__typename` (`XDTUserDict` / `XDTMediaDict`).\n\n`flat=true` returns flat `items[]` instead of `stream_rows`.",
+        "operationId": "topsearch_gql_topsearch_get",
         "security": [
           {
             "APIKeyHeader": []
@@ -36,31 +36,25 @@
             }
           },
           {
-            "name": "next_max_id",
+            "name": "end_cursor",
             "in": "query",
             "required": false,
             "schema": {
               "type": "string",
-              "title": "Next Max Id"
+              "title": "End Cursor"
             }
           },
           {
-            "name": "safe_int",
+            "name": "flat",
             "in": "query",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
+              "type": "boolean",
+              "description": "Flatten stream_rows into a single items[] list",
+              "default": false,
+              "title": "Flat"
             },
-            "description": "Convert all big integers to strings"
+            "description": "Flatten stream_rows into a single items[] list"
           }
         ],
         "responses": {
@@ -71,42 +65,21 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true,
-                  "title": "Response Fbsearch Top V2 Fbsearch Topsearch Get"
+                  "title": "Response Topsearch Gql Topsearch Get"
                 },
                 "example": {
-                  "list": [
+                  "stream_rows": [
                     {
-                      "position": 0,
-                      "user": {
-                        "...": "..."
-                      }
-                    },
-                    "... (1 more items)"
-                  ],
-                  "rank_token": "551e3787-6b05-4aa8-9c6f-c5cd184f7af6",
-                  "clear_client_cache": false,
-                  "more_results_header": "Posts",
-                  "entity_results_header": "Accounts",
-                  "media_grid": {
-                    "refinements": {},
-                    "sections": [
-                      {
+                      "data": {
                         "...": "..."
                       },
-                      "... (3 more items)"
-                    ],
-                    "rank_token": "551e3787-6b05-4aa8-9c6f-c5cd184f7af6",
-                    "next_max_id": "968edc0e78c741ada0c35e55288deb5e",
-                    "has_more": true,
-                    "auto_load_more_enabled": true,
-                    "grid_post_click_experience": "contextual",
-                    "topic_status": -1,
-                    "reels_max_id": "r:0f59cf5ea79d4c2a9e897fb63e42357c",
-                    "has_more_reels": true,
-                    "reels_page_index": 3,
-                    "autoplay_type": "single"
-                  },
-                  "status": "ok"
+                      "extensions": {
+                        "...": "..."
+                      },
+                      "status": "ok"
+                    },
+                    "... (16 more items)"
+                  ]
                 }
               }
             }
@@ -125,13 +98,7 @@
             }
           }
         },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_top_v2(query=\"rock\", next_max_id=None)\n",
-            "label": "Python"
-          }
-        ],
+        "x-codeSamples": [],
         "required": false
       }
     },
@@ -175,6 +142,26 @@
               ],
               "title": "Can Support Threading"
             }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "popular",
+                "recent",
+                "meta_verified",
+                "followers",
+                "following",
+                "questions",
+                "follower_count"
+              ],
+              "type": "string",
+              "description": "Comment order, the same options as in the Instagram app. Not set (default): Instagram's ranking, same as `popular`. **Only `recent` (newest first) is checked to always reach the end of the list** (`next_page_id` = null). In the other orders, on some posts older than ~300 days Instagram never returns the end: `next_page_id` keeps coming and the pages repeat comments you already have. `meta_verified`, `followers`, `following`, `questions` are ranked like `popular`. `follower_count` is chronological like `recent`, but checked on few posts. Pass the same value on every page.",
+              "title": "Sort Order"
+            },
+            "description": "Comment order, the same options as in the Instagram app. Not set (default): Instagram's ranking, same as `popular`. **Only `recent` (newest first) is checked to always reach the end of the list** (`next_page_id` = null). In the other orders, on some posts older than ~300 days Instagram never returns the end: `next_page_id` keeps coming and the pages repeat comments you already have. `meta_verified`, `followers`, `following`, `questions` are ranked like `popular`. `follower_count` is chronological like `recent`, but checked on few posts. Pass the same value on every page."
           },
           {
             "name": "safe_int",
@@ -2491,7 +2478,7 @@
           "User Profile"
         ],
         "summary": "Search Following",
-        "description": "Search users by following users",
+        "description": "Search users by following users.\n\nRecommended: `/g2/user/following/search` \u2014 the way the Instagram app does it\nnow, with pagination.\n\nIf a whole username is not found, search by a part of it without the\nleading and trailing `.` and `_` (for `_.john.doe._` search `john`):\nInstagram can return nothing for such a username even when the user\nfollows that account.",
         "operationId": "search_following_v1_user_search_following_get",
         "security": [
           {
@@ -2514,8 +2501,10 @@
             "required": true,
             "schema": {
               "type": "string",
+              "description": "Part of a username or full name; drop `.` and `_` at the edges",
               "title": "Query"
-            }
+            },
+            "description": "Part of a username or full name; drop `.` and `_` at the edges"
           },
           {
             "name": "force",
@@ -2581,7 +2570,7 @@
           "User Profile"
         ],
         "summary": "Search Followers",
-        "description": "Search users by followers",
+        "description": "Search users by followers.\n\nRecommended: `/g2/user/followers/search` \u2014 the way the Instagram app does it\nnow, with pagination.\n\nIf a whole username is not found, search by a part of it without the\nleading and trailing `.` and `_` (for `_.john.doe._` search `john`):\nInstagram can return nothing for such a username even when that account\nis a follower.",
         "operationId": "search_followers_v1_user_search_followers_get",
         "security": [
           {
@@ -2604,8 +2593,10 @@
             "required": true,
             "schema": {
               "type": "string",
+              "description": "Part of a username or full name; drop `.` and `_` at the edges",
               "title": "Query"
-            }
+            },
+            "description": "Part of a username or full name; drop `.` and `_` at the edges"
           },
           {
             "name": "force",
@@ -3302,6 +3293,201 @@
         }
       }
     },
+    "/g2/user/followers/search": {
+      "get": {
+        "tags": [
+          "User Profile"
+        ],
+        "summary": "Search a user's followers by name (one request required)",
+        "description": "Search among followers of a user, the way the Instagram app does it.\n\nReturns one page of followers whose username or full name matches `query`;\npass `next_page_id` back as `page_id` for the next page. Replaces the older\n`/v1/user/search/followers`.\n\nIf a whole username is not found, search by a part of it without the\nleading and trailing `.` and `_` (for `_.john.doe._` search `john`):\nInstagram can return nothing for such a username even when that account\nis a follower.",
+        "operationId": "user_followers_search_g2_user_followers_search_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Part of a username or full name; drop `.` and `_` at the edges",
+              "title": "Query"
+            },
+            "description": "Part of a username or full name; drop `.` and `_` at the edges"
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Skip account privacy check",
+              "title": "Force"
+            },
+            "description": "Skip account privacy check"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of followers matching the query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                },
+                "example": {
+                  "response": {
+                    "users": [
+                      {
+                        "...": "..."
+                      },
+                      "... (40 more items)"
+                    ],
+                    "should_limit_list_of_followers": true
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/g2/user/following/search": {
+      "get": {
+        "tags": [
+          "User Profile"
+        ],
+        "summary": "Search a user's following by name (one request required)",
+        "description": "Search among accounts a user follows, the way the Instagram app does it.\n\nReturns one page of following users whose username or full name matches\n`query`; pass `next_page_id` back as `page_id` for the next page. Replaces\nthe older `/v1/user/search/following`.\n\nIf a whole username is not found, search by a part of it without the\nleading and trailing `.` and `_` (for `_.john.doe._` search `john`):\nInstagram can return nothing for such a username even when the user\nfollows that account.",
+        "operationId": "user_following_search_g2_user_following_search_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Part of a username or full name; drop `.` and `_` at the edges",
+              "title": "Query"
+            },
+            "description": "Part of a username or full name; drop `.` and `_` at the edges"
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Skip account privacy check",
+              "title": "Force"
+            },
+            "description": "Skip account privacy check"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of following users matching the query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                },
+                "example": {
+                  "response": {
+                    "users": [],
+                    "has_more": false
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/g2/user/medias": {
       "get": {
         "tags": [
@@ -3347,7 +3533,7 @@
         ],
         "responses": {
           "200": {
-            "description": "User's profile media grid. Media counters (play_count, like_count, comment_count, etc.) are returned as Instagram sends them. For the next page, pass the envelope's `next_page_id` back as the `next_page_id` query parameter. Ignore the raw `next_max_id` inside `response` \u2014 it is IG-internal metadata, not the cursor for this endpoint.",
+            "description": "User's profile media grid. Media counters (play_count, like_count, comment_count, etc.) are returned as Instagram sends them. Unlike /v2/media/info/*, this grid includes reshare_count for all media types (on the single-media endpoints Instagram returns reshare_count only for reels). For the next page, pass the envelope's `next_page_id` back as the `next_page_id` query parameter. Ignore the raw `next_max_id` inside `response` \u2014 it is IG-internal metadata, not the cursor for this endpoint.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3369,6 +3555,88 @@
                     "more_available": true
                   },
                   "next_page_id": "QVFB..."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/g2/user/posts": {
+      "get": {
+        "tags": [
+          "User Profile"
+        ],
+        "summary": "Get a user's posts through web GraphQL",
+        "description": "Web posts use a username and a raw envelope distinct from /g2/user/medias.",
+        "operationId": "user_posts_g2_user_posts_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "username",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Username"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Raw web profile posts page and its opaque continuation cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                },
+                "example": {
+                  "response": {
+                    "data": {
+                      "xdt_api__v1__feed__user_timeline_graphql_connection": {
+                        "edges": [
+                          {
+                            "cursor": "edge-cursor",
+                            "node": {
+                              "id": "123_456",
+                              "code": "ABC123xyz"
+                            }
+                          }
+                        ],
+                        "page_info": {
+                          "has_next_page": true,
+                          "end_cursor": "opaque-web-cursor"
+                        }
+                      }
+                    }
+                  },
+                  "next_page_id": "opaque-web-cursor"
                 }
               }
             }
@@ -3474,6 +3742,88 @@
         }
       }
     },
+    "/g2/user/tagged": {
+      "get": {
+        "tags": [
+          "User Profile"
+        ],
+        "summary": "Get media tagging a user through web GraphQL",
+        "description": "Web alternative to /v2/user/tag/medias with its own raw envelope.",
+        "operationId": "user_tagged_g2_user_tagged_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Raw web tagged-media page and its opaque continuation cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                },
+                "example": {
+                  "response": {
+                    "data": {
+                      "xdt_api__v1__usertags__user_id__feed_connection": {
+                        "edges": [
+                          {
+                            "cursor": "edge-cursor",
+                            "node": {
+                              "id": "789_456",
+                              "code": "XYZ987abc"
+                            }
+                          }
+                        ],
+                        "page_info": {
+                          "has_next_page": true,
+                          "end_cursor": "opaque-web-cursor"
+                        }
+                      }
+                    }
+                  },
+                  "next_page_id": "opaque-web-cursor"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/gql/user/highlights": {
       "get": {
         "tags": [
@@ -3481,7 +3831,7 @@
           "Highlights"
         ],
         "summary": "Get a user's web highlights GraphQL response",
-        "description": "Return the paginated web GraphQL envelope inside ``response``.\n\nServing-viewer fields are omitted. Private and missing users use the API's\nstandard error responses.",
+        "description": "Web alternative to /v2/user/highlights with its own raw envelope and cursor.\n\nHighlights: `response.data.highlights.edges[].node`. Pass `next_page_id` as\n`page_id`. Tray nodes have no `created_at`, `media_count`,\n`is_pinned_highlight`. Serving-viewer data is omitted.",
         "operationId": "user_highlights_gql_user_highlights_get",
         "security": [
           {
@@ -3609,7 +3959,7 @@
           "Stories"
         ],
         "summary": "Get a user's web stories GraphQL response",
-        "description": "Return the upstream web GraphQL envelope without serving-viewer fields.\n\nPrivate and missing users use the API's standard error responses.",
+        "description": "Web alternative to /v2/user/stories with its own raw envelope.\n\nItems: `data.xdt_api__v1__feed__reels_media.reels_media[].items`.\nWeb items carry fewer fields than mobile (about 60 instead of 100), and\n`video_versions` have only `type` and `url`, no sizes. Serving-viewer data\nis omitted.",
         "operationId": "user_stories_gql_user_stories_get",
         "security": [
           {
@@ -3685,6 +4035,70 @@
           {
             "lang": "Python",
             "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.user_stories_gql(user_id=\"95561\")\n",
+            "label": "Python"
+          }
+        ],
+        "required": false
+      }
+    },
+    "/gql/user/stories/typed": {
+      "get": {
+        "tags": [
+          "User Profile",
+          "Stories"
+        ],
+        "summary": "Get a user's typed stories GraphQL response",
+        "description": "Return one typed user with stories from the standalone reels query.",
+        "operationId": "user_stories_typed_gql_user_stories_typed_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserShort"
+                  },
+                  "title": "Response User Stories Typed Gql User Stories Typed Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Python",
+            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.user_stories_typed_gql(user_id=\"95561\")\n",
             "label": "Python"
           }
         ],
@@ -4229,7 +4643,7 @@
         "tags": [
           "Post Details"
         ],
-        "summary": "Returns 200 for found posts and 404 for unavailable or deleted posts. Other responses are not provided. Doesn't return usertags for video. Note: promoted/ad posts (product_type=ad) may return 404 \u2014 use /v1/media/by/code instead for those.",
+        "summary": "Returns 200 for found posts and 404 for unavailable or deleted posts. Other responses are not provided. Doesn't return usertags for video. Note: promoted/ad posts (product_type=ad) may return 404 \u2014 use /v1/media/by/code instead for those. Counters: Instagram returns reshare_count only for reels (media_type=2) \u2014 for photos/carousels it is absent on this endpoint; use /g2/user/medias (author profile grid) to get reshare_count for any media type. media_repost_count is absent for about half of posts on this endpoint and a repeated request rarely changes that; /g2/user/medias carries it as well.",
         "description": "Get media object",
         "operationId": "media_info_by_code_v2_media_info_by_code_get",
         "security": [
@@ -4690,7 +5104,7 @@
         "tags": [
           "Post Details"
         ],
-        "summary": "Returns 200 for found posts, 404 for unavailable or deleted posts and 400 for malformed URLs (story/share/audio links, numeric IDs, template placeholders) with a hint to the right endpoint. Doesn't return usertags for video. Attention! Use with https://ins...ram.com/p/CA2aJYrg6cZ/. Note: promoted/ad posts (product_type=ad) may return 404 \u2014 use /v1/media/by/url instead for those.",
+        "summary": "Returns 200 for found posts, 404 for unavailable or deleted posts and 400 for malformed URLs (story/share/audio links, numeric IDs, template placeholders) with a hint to the right endpoint. Doesn't return usertags for video. Attention! Use with https://ins...ram.com/p/CA2aJYrg6cZ/. Note: promoted/ad posts (product_type=ad) may return 404 \u2014 use /v1/media/by/url instead for those. Counters: Instagram returns reshare_count only for reels (media_type=2) \u2014 for photos/carousels it is absent on this endpoint; use /g2/user/medias (author profile grid) to get reshare_count for any media type. media_repost_count is absent for about half of posts on this endpoint and a repeated request rarely changes that; /g2/user/medias carries it as well.",
         "description": "Get media object",
         "operationId": "media_info_by_url_v2_media_info_by_url_get",
         "security": [
@@ -4854,7 +5268,7 @@
         "tags": [
           "Post Details"
         ],
-        "summary": "Returns 200 for found posts and 404 for unavailable or deleted posts. Other responses are not provided. Doesn't return usertags for video. Note: promoted/ad posts (product_type=ad) may return 404 \u2014 use /v1/media/by/id instead for those.",
+        "summary": "Returns 200 for found posts and 404 for unavailable or deleted posts. Other responses are not provided. Doesn't return usertags for video. Note: promoted/ad posts (product_type=ad) may return 404 \u2014 use /v1/media/by/id instead for those. Counters: Instagram returns reshare_count only for reels (media_type=2) \u2014 for photos/carousels it is absent on this endpoint; use /g2/user/medias (author profile grid) to get reshare_count for any media type. media_repost_count is absent for about half of posts on this endpoint and a repeated request rarely changes that; /g2/user/medias carries it as well.",
         "description": "Get media object",
         "operationId": "media_info_by_id_v2_media_info_by_id_get",
         "security": [
@@ -6145,6 +6559,93 @@
         "required": false
       }
     },
+    "/g2/media/comments": {
+      "get": {
+        "tags": [
+          "Comments"
+        ],
+        "summary": "Get raw web post comments",
+        "description": "Web alternative to `/gql/comments/chunk` with its own raw envelope.\n\nPass `next_page_id` as `page_id`. The raw response preserves Relay edges,\n`page_info`, partial rows, and `geoblocked_comment_notices`. Serving-viewer\ndata is omitted. This is not a drop-in replacement for the old route's\nextracted `[comments, cursor]` response.",
+        "operationId": "media_comments_g2_media_comments_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "media_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Media Id"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Raw Polaris comments connection, including geographic restriction notices, and its opaque continuation cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                },
+                "example": {
+                  "response": {
+                    "data": {
+                      "xdt_api__v1__media__media_id__comments__connection": {
+                        "edges": [
+                          {
+                            "cursor": "",
+                            "node": {
+                              "pk": "18000000000000000",
+                              "text": "Example comment",
+                              "user": {
+                                "pk": "123456789",
+                                "username": "example"
+                              }
+                            }
+                          }
+                        ],
+                        "geoblocked_comment_notices": [],
+                        "page_info": {
+                          "end_cursor": "opaque-web-comments-cursor",
+                          "has_next_page": true
+                        }
+                      }
+                    }
+                  },
+                  "next_page_id": "opaque-web-comments-cursor"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/fbsearch/accounts": {
       "get": {
         "tags": [
@@ -6350,118 +6851,6 @@
           {
             "lang": "Python",
             "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.search_users_v1(query=\"sun\")\n",
-            "label": "Python"
-          }
-        ],
-        "required": false
-      }
-    },
-    "/v2/fbsearch/reels": {
-      "get": {
-        "tags": [
-          "Search"
-        ],
-        "summary": "Fbsearch Reels",
-        "description": "Search top content by keyword",
-        "operationId": "fbsearch_reels_v2_fbsearch_reels_get",
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Query"
-            }
-          },
-          {
-            "name": "reels_max_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "title": "Reels Max Id"
-            }
-          },
-          {
-            "name": "rank_token",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "title": "Rank Token"
-            }
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Fbsearch Reels V2 Fbsearch Reels Get"
-                },
-                "example": {
-                  "reels_serp_modules": [
-                    {
-                      "module_type": "clips",
-                      "clips": [
-                        "..."
-                      ]
-                    }
-                  ],
-                  "has_more": true,
-                  "reels_max_id": "r:b3fbe8219cce4db48b0fa020c8488872",
-                  "page_index": 12,
-                  "rank_token": "219b370d-514f-4eb9-b140-06321c037237",
-                  "status": "ok"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_reels_top_v2(query=\"rock\", reels_max_id=None)\n",
             "label": "Python"
           }
         ],
@@ -6797,96 +7186,6 @@
             "label": "Python"
           }
         ],
-        "required": false
-      }
-    },
-    "/gql/topsearch": {
-      "get": {
-        "tags": [
-          "Search"
-        ],
-        "summary": "Topsearch",
-        "description": "Search top content by keyword.\n\nReturns top accounts AND top media interleaved in one stream \u2014\ndiscriminate by `__typename` (`XDTUserDict` / `XDTMediaDict`).\n\n`flat=true` returns flat `items[]` instead of `stream_rows`.",
-        "operationId": "topsearch_gql_topsearch_get",
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Query"
-            }
-          },
-          {
-            "name": "end_cursor",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "title": "End Cursor"
-            }
-          },
-          {
-            "name": "flat",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Flatten stream_rows into a single items[] list",
-              "default": false,
-              "title": "Flat"
-            },
-            "description": "Flatten stream_rows into a single items[] list"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Topsearch Gql Topsearch Get"
-                },
-                "example": {
-                  "stream_rows": [
-                    {
-                      "data": {
-                        "...": "..."
-                      },
-                      "extensions": {
-                        "...": "..."
-                      },
-                      "status": "ok"
-                    },
-                    "... (16 more items)"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [],
         "required": false
       }
     },
@@ -7277,264 +7576,6 @@
         "required": false
       }
     },
-    "/v2/hashtag/medias/top": {
-      "get": {
-        "tags": [
-          "Hashtags"
-        ],
-        "summary": "Hashtag Medias Top Chunk",
-        "description": "Get hashtag chunk of top medias",
-        "operationId": "hashtag_medias_top_chunk_v2_hashtag_medias_top_get",
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "name",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Name"
-            }
-          },
-          {
-            "name": "page_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "description": "Use value of field `next_page_id` from response for getting next page",
-              "default": "",
-              "title": "Page Id"
-            },
-            "description": "Use value of field `next_page_id` from response for getting next page"
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v2/hashtag/medias/recent": {
-      "get": {
-        "tags": [
-          "Hashtags"
-        ],
-        "summary": "Hashtag Medias Recent Chunk",
-        "description": "Get hashtag chunk of recent medias",
-        "operationId": "hashtag_medias_recent_chunk_v2_hashtag_medias_recent_get",
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "name",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Name"
-            }
-          },
-          {
-            "name": "page_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "description": "Use value of field `next_page_id` from response for getting next page",
-              "default": "",
-              "title": "Page Id"
-            },
-            "description": "Use value of field `next_page_id` from response for getting next page"
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/hashtag/medias/top/chunk": {
-      "get": {
-        "tags": [
-          "Hashtags"
-        ],
-        "summary": "Hashtag Medias Top Chunk",
-        "description": "Get hashtag chunk of top medias",
-        "operationId": "hashtag_medias_top_chunk_v1_hashtag_medias_top_chunk_get",
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "name",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. ",
-              "title": "Name"
-            },
-            "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. "
-          },
-          {
-            "name": "max_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "title": "Max Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "prefixItems": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Media"
-                      }
-                    },
-                    {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  ],
-                  "minItems": 2,
-                  "maxItems": 2,
-                  "title": "Response Hashtag Medias Top Chunk V1 Hashtag Medias Top Chunk Get"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nitems, max_id = await cl.hashtag_medias_top_chunk_v1(name=\"love\", max_id=None)\n",
-            "label": "Python"
-          },
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nitems_list = []\nmax_id = None\nwhile True:\n    items, max_id = cl.hashtag_medias_top_chunk_v1(\"love\", max_id=max_id)\n    items_list.extend(items)\n    if not max_id:\n        break\n        ",
-            "label": "Python"
-          }
-        ],
-        "required": false
-      }
-    },
     "/v1/hashtag/by/name": {
       "get": {
         "tags": [
@@ -7681,14 +7722,14 @@
         "required": false
       }
     },
-    "/v1/hashtag/medias/clips/chunk": {
+    "/g2/hashtag/medias": {
       "get": {
         "tags": [
           "Hashtags"
         ],
-        "summary": "Hashtag Medias Clips Chunk",
-        "description": "Get hashtag chunk of clips (reels)",
-        "operationId": "hashtag_medias_clips_chunk_v1_hashtag_medias_clips_chunk_get",
+        "summary": "Get hashtag medias as the Instagram app shows them (one request required)",
+        "description": "Hashtag media the way the Instagram app shows them: reels and posts\nranked by relevance, not sorted by date, no top/recent tabs. For the newest\nposts use /v2/hashtag/medias/recent while Instagram still serves it. First\npage usually has ~8 items (sometimes 20), next pages ~20. page_id expires\nin 24 hours.",
+        "operationId": "hashtag_medias_g2_hashtag_medias_get",
         "security": [
           {
             "APIKeyHeader": []
@@ -7701,49 +7742,94 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. ",
               "title": "Name"
-            },
-            "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. "
+            }
           },
           {
-            "name": "max_id",
+            "name": "page_id",
             "in": "query",
             "required": false,
             "schema": {
               "type": "string",
-              "title": "Max Id"
+              "title": "Page Id"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "One page of hashtag medias",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "prefixItems": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Media"
-                      }
-                    },
-                    {
-                      "anyOf": [
-                        {
-                          "type": "string"
+                  "$ref": "#/components/schemas/PageResponse"
+                },
+                "example": {
+                  "response": {
+                    "items": [
+                      {
+                        "__typename": "XDTMediaDict",
+                        "id": "3000000000000000001_10000000002",
+                        "pk": "3000000000000000001",
+                        "code": "SYN00000001",
+                        "media_type": 2,
+                        "product_type": "clips",
+                        "taken_at": 1758227597,
+                        "user": {
+                          "id": "10000000002",
+                          "username": "user_001",
+                          "...": "..."
                         },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  ],
-                  "minItems": 2,
-                  "maxItems": 2,
-                  "title": "Response Hashtag Medias Clips Chunk V1 Hashtag Medias Clips Chunk Get"
+                        "caption": {
+                          "text": "Synthetic text 002",
+                          "...": "..."
+                        },
+                        "like_count": 541980,
+                        "comment_count": 641,
+                        "play_count": 4694710,
+                        "video_duration": 13.976,
+                        "video_versions": [
+                          {
+                            "...": "..."
+                          }
+                        ],
+                        "...": "..."
+                      },
+                      {
+                        "__typename": "XDTMediaDict",
+                        "id": "4000000000000000017_3000000018",
+                        "pk": "4000000000000000017",
+                        "code": "SYN00000003",
+                        "media_type": 8,
+                        "product_type": "carousel_container",
+                        "taken_at": 1791722188,
+                        "user": {
+                          "id": "3000000018",
+                          "username": "user_003",
+                          "...": "..."
+                        },
+                        "caption": {
+                          "text": "Synthetic text 007",
+                          "...": "..."
+                        },
+                        "like_count": 13162,
+                        "comment_count": 258,
+                        "carousel_media_count": 20,
+                        "carousel_media": [
+                          {
+                            "id": "4000000000000000019_3000000018",
+                            "carousel_parent_id": "4000000000000000017_3000000018",
+                            "media_type": 1,
+                            "...": "..."
+                          },
+                          "... (19 more items)"
+                        ],
+                        "...": "..."
+                      },
+                      "... (6 more items on the first page, ~20 on the next ones)"
+                    ],
+                    "more_available": true
+                  },
+                  "next_page_id": "d922f322eb5bc04ac2f47cba753f7a5a415c2bf292d32e6004dc45437efbcfb6"
                 }
               }
             }
@@ -7761,15 +7847,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.hashtag_medias_clips_chunk_v1(name=\"love\", max_id=None)\n",
-            "label": "Python"
-          }
-        ],
-        "required": false
+        }
       }
     },
     "/v2/track/by/id": {
@@ -8072,6 +8150,76 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Location By Id G2 Location By Id Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/g2/location/web/by/id": {
+      "get": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Get raw location details through web GraphQL",
+        "description": "Web detail alternative with category, coordinates, media count and hours.",
+        "operationId": "location_web_by_id_g2_location_web_by_id_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "location_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Location Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Raw Polaris location detail envelope without serving-viewer data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Location Web By Id G2 Location Web By Id Get"
+                },
+                "example": {
+                  "data": {
+                    "xdt_location_get_web_info": {
+                      "native_location_data": {
+                        "location_info": {
+                          "location_id": "104063639628876",
+                          "name": "Multan",
+                          "category": "City",
+                          "media_count": 992160,
+                          "lat": 30.2,
+                          "lng": 71.4167,
+                          "hours": {}
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -9280,7 +9428,7 @@
           "Highlights"
         ],
         "summary": "Get a web highlight GraphQL response by id",
-        "description": "Return the upstream web GraphQL envelope without serving-viewer fields.\n\nPrivate and missing highlights use the API's standard error responses.",
+        "description": "Web alternative to /v2/highlight/by/id with its own raw envelope.\n\nItems: `data.xdt_api__v1__feed__reels_media__connection.edges[].node.items`.\nWeb items carry fewer fields than mobile (about 60 instead of 100), and\n`video_versions` have only `type` and `url`, no sizes. Serving-viewer data\nis omitted.",
         "operationId": "highlight_by_id_gql_highlight_by_id_get",
         "security": [
           {
@@ -9794,6 +9942,76 @@
         ]
       }
     },
+    "/v2/hashtag/medias/top": {
+      "get": {
+        "tags": [
+          "Legacy"
+        ],
+        "summary": "Gone: use /g2/hashtag/medias",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. Use /g2/hashtag/medias instead.",
+        "operationId": "hashtag_medias_top_chunk_v2_hashtag_medias_top_get",
+        "deprecated": true,
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "safe_int",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Safe Int"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/highlight/by/id": {
       "get": {
         "tags": [
@@ -9852,6 +10070,76 @@
           }
         ],
         "required": false
+      }
+    },
+    "/v2/hashtag/medias/recent": {
+      "get": {
+        "tags": [
+          "Legacy"
+        ],
+        "summary": "Gone: Instagram closed the recent tab, no replacement",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. There is no replacement for the recent tab; /g2/hashtag/medias returns hashtag media ranked by relevance.",
+        "operationId": "hashtag_medias_recent_chunk_v2_hashtag_medias_recent_get",
+        "deprecated": true,
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "safe_int",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Safe Int"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/gql/comments/chunk": {
@@ -10002,8 +10290,8 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Switch to /v2/fbsearch/reels \u2014 this endpoint will be deprecated soon. It currently returns all media types, not just reels.",
-        "description": "Get hashtag chunk of clips (reels)",
+        "summary": "Gone: use /g2/hashtag/medias (reels and posts)",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. Use /g2/hashtag/medias (reels and posts).",
         "operationId": "hashtag_medias_clips_chunk_v2_hashtag_medias_clips_get",
         "deprecated": true,
         "security": [
@@ -10015,7 +10303,7 @@
           {
             "name": "name",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "title": "Name"
@@ -10027,29 +10315,17 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Use value of field `next_page_id` from response for getting next page",
-              "default": "",
               "title": "Page Id"
-            },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            }
           },
           {
             "name": "safe_int",
             "in": "query",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
+              "type": "string",
               "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
+            }
           }
         ],
         "responses": {
@@ -10084,8 +10360,8 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Prefer using /gql/topsearch as this endpoint has pagination issues with duplicate results",
-        "description": "Search top content by keyword",
+        "summary": "Gone: use /gql/topsearch",
+        "description": "Closed by Instagram since 2026-11-07. Alternative: /gql/topsearch",
         "operationId": "fbsearch_top_v3_fbsearch_topsearch_get",
         "deprecated": true,
         "security": [
@@ -10097,7 +10373,7 @@
           {
             "name": "query",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "title": "Query"
@@ -10122,18 +10398,88 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Fbsearch Top V3 Fbsearch Topsearch Get"
-                },
-                "example": {
-                  "stream_rows": [
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/hashtag/medias/top/chunk": {
+      "get": {
+        "tags": [
+          "Legacy"
+        ],
+        "summary": "Gone: use /g2/hashtag/medias",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. Use /g2/hashtag/medias instead.",
+        "operationId": "hashtag_medias_top_chunk_v1_hashtag_medias_top_chunk_get",
+        "deprecated": true,
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "max_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Max Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "prefixItems": [
                     {
-                      "clear_client_cache": false,
-                      "client_hints": {
-                        "...": "..."
-                      },
-                      "status": "ok"
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Media"
+                      }
                     },
-                    "... (2 more items)"
-                  ]
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "title": "Response Hashtag Medias Top Chunk V1 Hashtag Medias Top Chunk Get"
                 }
               }
             }
@@ -10152,7 +10498,18 @@
             }
           }
         },
-        "x-codeSamples": [],
+        "x-codeSamples": [
+          {
+            "lang": "Python",
+            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nitems, max_id = await cl.hashtag_medias_top_chunk_v1(name=\"love\", max_id=None)\n",
+            "label": "Python"
+          },
+          {
+            "lang": "Python",
+            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nitems_list = []\nmax_id = None\nwhile True:\n    items, max_id = cl.hashtag_medias_top_chunk_v1(\"love\", max_id=max_id)\n    items_list.extend(items)\n    if not max_id:\n        break\n        ",
+            "label": "Python"
+          }
+        ],
         "required": false
       }
     },
@@ -10161,8 +10518,8 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Deprecated due to pagination issues with duplicate results",
-        "description": "Search reels by keyword",
+        "summary": "Gone: use /gql/topsearch (mostly reels)",
+        "description": "Closed by Instagram since 2026-11-13. Alternative: /gql/topsearch (mostly reels)",
         "operationId": "fbsearch_reels_v3_fbsearch_reels_get",
         "deprecated": true,
         "security": [
@@ -10174,7 +10531,7 @@
           {
             "name": "query",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "title": "Query"
@@ -10199,21 +10556,6 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Fbsearch Reels V3 Fbsearch Reels Get"
-                },
-                "example": {
-                  "reels_serp_modules": [
-                    {
-                      "module_type": "clips",
-                      "clips": [
-                        "..."
-                      ]
-                    }
-                  ],
-                  "has_more": true,
-                  "reels_max_id": "r:8dbadf9889174a4792854d3f59cb0057",
-                  "page_index": 11,
-                  "rank_token": "b790b05c-639f-4a2d-8cc3-29ce5e2c94ae",
-                  "status": "ok"
                 }
               }
             }
@@ -10231,9 +10573,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [],
-        "required": false
+        }
       }
     },
     "/gql/comments": {
@@ -10583,6 +10923,86 @@
         "required": false
       }
     },
+    "/v2/fbsearch/reels": {
+      "get": {
+        "tags": [
+          "Legacy"
+        ],
+        "summary": "Gone: use /gql/topsearch (mostly reels)",
+        "description": "Closed by Instagram since 2026-11-13. Alternative: /gql/topsearch (mostly reels)",
+        "operationId": "fbsearch_reels_v2_fbsearch_reels_get",
+        "deprecated": true,
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Query"
+            }
+          },
+          {
+            "name": "reels_max_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Reels Max Id"
+            }
+          },
+          {
+            "name": "rank_token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Rank Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Fbsearch Reels V2 Fbsearch Reels Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Python",
+            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_reels_top_v2(query=\"rock\", reels_max_id=None)\n",
+            "label": "Python"
+          }
+        ],
+        "required": false
+      }
+    },
     "/v2/search/accounts": {
       "get": {
         "tags": [
@@ -10708,8 +11128,8 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Prefer using /v3/fbsearch/topsearch as this endpoint will be deprecated soon",
-        "description": "Search top content by keyword",
+        "summary": "Gone: use /gql/topsearch",
+        "description": "Closed by Instagram since 2026-11-07. Alternative: /gql/topsearch",
         "operationId": "search_top_v2_search_topsearch_get",
         "deprecated": true,
         "security": [
@@ -10721,7 +11141,7 @@
           {
             "name": "query",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "title": "Query"
@@ -10753,24 +11173,6 @@
               "type": "string",
               "title": "Reels Max Id"
             }
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
           }
         ],
         "responses": {
@@ -10782,41 +11184,6 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Search Top V2 Search Topsearch Get"
-                },
-                "example": {
-                  "list": [
-                    {
-                      "position": 0,
-                      "user": {
-                        "...": "..."
-                      }
-                    },
-                    "... (1 more items)"
-                  ],
-                  "rank_token": "e3343f72-f8eb-4f6a-9258-400ac3c8dfd6",
-                  "clear_client_cache": false,
-                  "more_results_header": "Posts",
-                  "entity_results_header": "Accounts",
-                  "media_grid": {
-                    "refinements": {},
-                    "sections": [
-                      {
-                        "...": "..."
-                      },
-                      "... (3 more items)"
-                    ],
-                    "rank_token": "e3343f72-f8eb-4f6a-9258-400ac3c8dfd6",
-                    "next_max_id": "a8a28cb5a7804b6aaf431da977ce30b0",
-                    "has_more": true,
-                    "auto_load_more_enabled": true,
-                    "grid_post_click_experience": "contextual",
-                    "topic_status": -1,
-                    "reels_max_id": "r:b1713f1c3cbc4c8eb5c780f05543f87e",
-                    "has_more_reels": true,
-                    "reels_page_index": 3,
-                    "autoplay_type": "single"
-                  },
-                  "status": "ok"
                 }
               }
             }
@@ -11040,8 +11407,8 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Prefer using /v3/fbsearch/reels as this endpoint will be deprecated soon",
-        "description": "Search top content by keyword",
+        "summary": "Gone: use /gql/topsearch (mostly reels)",
+        "description": "Closed by Instagram since 2026-11-13. Alternative: /gql/topsearch (mostly reels)",
         "operationId": "search_reels_v2_search_reels_get",
         "deprecated": true,
         "security": [
@@ -11053,7 +11420,7 @@
           {
             "name": "query",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "title": "Query"
@@ -11076,24 +11443,6 @@
               "type": "string",
               "title": "Rank Token"
             }
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
           }
         ],
         "responses": {
@@ -11105,21 +11454,6 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Search Reels V2 Search Reels Get"
-                },
-                "example": {
-                  "reels_serp_modules": [
-                    {
-                      "module_type": "clips",
-                      "clips": [
-                        "..."
-                      ]
-                    }
-                  ],
-                  "has_more": true,
-                  "reels_max_id": "r:72817d134a134e1aa5d7ec6e8290e978",
-                  "page_index": 11,
-                  "rank_token": "e717651f-d8db-4e43-895b-b0cedf6bcc2d",
-                  "status": "ok"
                 }
               }
             }
@@ -11237,6 +11571,77 @@
           {
             "lang": "Python",
             "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_places_v2(query=\"rock\")\n",
+            "label": "Python"
+          }
+        ],
+        "required": false
+      }
+    },
+    "/v2/fbsearch/topsearch": {
+      "get": {
+        "tags": [
+          "Legacy"
+        ],
+        "summary": "Gone: use /gql/topsearch",
+        "description": "Closed by Instagram since 2026-11-07. Alternative: /gql/topsearch",
+        "operationId": "fbsearch_top_v2_fbsearch_topsearch_get",
+        "deprecated": true,
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Query"
+            }
+          },
+          {
+            "name": "next_max_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Next Max Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Fbsearch Top V2 Fbsearch Topsearch Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Python",
+            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_top_v2(query=\"rock\", next_max_id=None)\n",
             "label": "Python"
           }
         ],
@@ -11374,8 +11779,8 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Prefer using v2/user/suggested/profiles as this endpoint will be completely deprecated soon",
-        "description": "Get related profiles by user id",
+        "summary": "Gone: use /v2/user/suggested/profiles",
+        "description": "Gone since 2026-10-30: Instagram no longer answers the web query behind this route. Use /v2/user/suggested/profiles instead.",
         "operationId": "related_profiles_gql_user_related_profiles_get",
         "deprecated": true,
         "security": [
@@ -11387,7 +11792,7 @@
           {
             "name": "id",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "title": "Id"
@@ -11422,15 +11827,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.user_related_profiles_gql(id=\"123123\")\n",
-            "label": "Python"
-          }
-        ],
-        "required": false
+        }
       }
     },
     "/g1/user/followers": {
@@ -12001,8 +12398,8 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Use /v1/hashtag/medias/clips/chunk or /v2/hashtag/medias/clips instead",
-        "description": "Get hashtag clips (reels)",
+        "summary": "Gone: use /g2/hashtag/medias (reels and posts)",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. Use /g2/hashtag/medias (reels and posts).",
         "operationId": "hashtag_medias_clips_v1_hashtag_medias_clips_get",
         "deprecated": true,
         "security": [
@@ -12014,21 +12411,18 @@
           {
             "name": "name",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
-              "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. ",
               "title": "Name"
-            },
-            "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. "
+            }
           },
           {
             "name": "amount",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "default": 27,
+              "type": "string",
               "title": "Amount"
             }
           }
@@ -12072,13 +12466,103 @@
         "required": false
       }
     },
+    "/v1/hashtag/medias/clips/chunk": {
+      "get": {
+        "tags": [
+          "Legacy"
+        ],
+        "summary": "Gone: use /g2/hashtag/medias (reels and posts)",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. Use /g2/hashtag/medias (reels and posts).",
+        "operationId": "hashtag_medias_clips_chunk_v1_hashtag_medias_clips_chunk_get",
+        "deprecated": true,
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "max_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Max Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Media"
+                      }
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "title": "Response Hashtag Medias Clips Chunk V1 Hashtag Medias Clips Chunk Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Python",
+            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.hashtag_medias_clips_chunk_v1(name=\"love\", max_id=None)\n",
+            "label": "Python"
+          }
+        ],
+        "required": false
+      }
+    },
     "/v1/hashtag/medias/recent": {
       "get": {
         "tags": [
           "Legacy"
         ],
-        "summary": "Hashtag Medias Recent",
-        "description": "Get hashtag medias top",
+        "summary": "Gone: Instagram closed the recent tab, no replacement",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. There is no replacement for the recent tab; /g2/hashtag/medias returns hashtag media ranked by relevance.",
         "operationId": "hashtag_medias_recent_v1_hashtag_medias_recent_get",
         "deprecated": true,
         "security": [
@@ -12090,21 +12574,18 @@
           {
             "name": "name",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
-              "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. ",
               "title": "Name"
-            },
-            "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. "
+            }
           },
           {
             "name": "amount",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "default": 27,
+              "type": "string",
               "title": "Amount"
             }
           }
@@ -12153,8 +12634,8 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Hashtag Medias Recent Chunk",
-        "description": "Get hashtag chunk of recent medias",
+        "summary": "Gone: Instagram closed the recent tab, no replacement",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. There is no replacement for the recent tab; /g2/hashtag/medias returns hashtag media ranked by relevance.",
         "operationId": "hashtag_medias_recent_chunk_v1_hashtag_medias_recent_chunk_get",
         "deprecated": true,
         "security": [
@@ -12166,13 +12647,11 @@
           {
             "name": "name",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
-              "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. ",
               "title": "Name"
-            },
-            "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. "
+            }
           },
           {
             "name": "max_id",
@@ -12245,8 +12724,8 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Use /v1/hashtag/medias/top/chunk or /v2/hashtag/medias/top instead",
-        "description": "Get hashtag medias top",
+        "summary": "Gone: use /g2/hashtag/medias",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. Use /g2/hashtag/medias instead.",
         "operationId": "hashtag_medias_top_v1_hashtag_medias_top_get",
         "deprecated": true,
         "security": [
@@ -12258,21 +12737,18 @@
           {
             "name": "name",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
-              "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. ",
               "title": "Name"
-            },
-            "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. "
+            }
           },
           {
             "name": "amount",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "default": 9,
+              "type": "string",
               "title": "Amount"
             }
           }
@@ -12321,8 +12797,8 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Use /v1/hashtag/medias/top/chunk or /v2/hashtag/medias/top instead",
-        "description": "Get hashtag chunk of recent medias",
+        "summary": "Gone: Instagram closed the recent tab, no replacement",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. There is no replacement for the recent tab; /g2/hashtag/medias returns hashtag media ranked by relevance.",
         "operationId": "hashtag_medias_top_recent_chunk_v1_hashtag_medias_top_recent_chunk_get",
         "deprecated": true,
         "security": [
@@ -12334,13 +12810,11 @@
           {
             "name": "name",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
-              "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. ",
               "title": "Name"
-            },
-            "description": "Please make sure to use a clean hashtag without any special symbols. \n\n**Good one**: love, sea, dog, \uacf5\uad6c \n\n**Bad one**: #dog, sea_., tanjung.., #\uacf5\uad6c. "
+            }
           },
           {
             "name": "max_id",
@@ -16464,6 +16938,12 @@
             ],
             "title": "Is Private"
           },
+          "stories": {
+            "items": {},
+            "type": "array",
+            "title": "Stories",
+            "default": []
+          },
           "is_verified": {
             "anyOf": [
               {
@@ -16576,6 +17056,12 @@
               }
             ],
             "title": "Is Private"
+          },
+          "stories": {
+            "items": {},
+            "type": "array",
+            "title": "Stories",
+            "default": []
           },
           "is_verified": {
             "anyOf": [

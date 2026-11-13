@@ -463,15 +463,15 @@
     },
     "/v3/fbsearch/topsearch": {
       "get": {
-        "summary": "Prefer using /gql/topsearch as this endpoint has pagination issues with duplicate results",
-        "description": "Search top content by keyword. Returns a list of matching results.",
+        "summary": "Gone: use /gql/topsearch",
+        "description": "Closed by Instagram since 2026-11-07. Alternative: /gql/topsearch. Returns a list of matching results.",
         "operationId": "fbsearch_top_v3_fbsearch_topsearch_get",
         "deprecated": true,
         "parameters": [
           {
             "name": "query",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "title": "Query"
@@ -496,18 +496,6 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Fbsearch Top V3 Fbsearch Topsearch Get"
-                },
-                "example": {
-                  "stream_rows": [
-                    {
-                      "clear_client_cache": false,
-                      "client_hints": {
-                        "...": "..."
-                      },
-                      "status": "ok"
-                    },
-                    "... (2 more items)"
-                  ]
                 }
               }
             }
@@ -522,22 +510,20 @@
               }
             }
           }
-        },
-        "x-codeSamples": [],
-        "required": false
+        }
       }
     },
     "/v3/fbsearch/reels": {
       "get": {
-        "summary": "Deprecated due to pagination issues with duplicate results",
-        "description": "Search reels by keyword. Returns a list of matching results.",
+        "summary": "Gone: use /gql/topsearch (mostly reels)",
+        "description": "Closed by Instagram since 2026-11-13. Alternative: /gql/topsearch (mostly reels). Returns a list of matching results.",
         "operationId": "fbsearch_reels_v3_fbsearch_reels_get",
         "deprecated": true,
         "parameters": [
           {
             "name": "query",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "title": "Query"
@@ -562,21 +548,6 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Fbsearch Reels V3 Fbsearch Reels Get"
-                },
-                "example": {
-                  "reels_serp_modules": [
-                    {
-                      "module_type": "clips",
-                      "clips": [
-                        "..."
-                      ]
-                    }
-                  ],
-                  "has_more": true,
-                  "reels_max_id": "r:8dbadf9889174a4792854d3f59cb0057",
-                  "page_index": 11,
-                  "rank_token": "b790b05c-639f-4a2d-8cc3-29ce5e2c94ae",
-                  "status": "ok"
                 }
               }
             }
@@ -591,9 +562,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [],
-        "required": false
+        }
       }
     }
   },

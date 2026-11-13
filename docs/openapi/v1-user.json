@@ -277,7 +277,7 @@
     "/v1/user/search/following": {
       "get": {
         "summary": "Search Following",
-        "description": "Search users by following users. Returns matching User objects.",
+        "description": "Search users by following users.\n\nRecommended: `/g2/user/following/search` — the way the Instagram app does it\nnow, with pagination.\n\nIf a whole username is not found, search by a part of it without the\nleading and trailing `.` and `_` (for `_.john.doe._` search `john`):\nInstagram can return nothing for such a username even when the user\nfollows that account. Returns matching User objects.",
         "operationId": "search_following_v1_user_search_following_get",
         "parameters": [
           {
@@ -295,8 +295,10 @@
             "required": true,
             "schema": {
               "type": "string",
+              "description": "Part of a username or full name; drop `.` and `_` at the edges",
               "title": "Query"
-            }
+            },
+            "description": "Part of a username or full name; drop `.` and `_` at the edges"
           },
           {
             "name": "force",
@@ -356,7 +358,7 @@
     "/v1/user/search/followers": {
       "get": {
         "summary": "Search Followers",
-        "description": "Search users by followers. Returns matching User objects.",
+        "description": "Search users by followers.\n\nRecommended: `/g2/user/followers/search` — the way the Instagram app does it\nnow, with pagination.\n\nIf a whole username is not found, search by a part of it without the\nleading and trailing `.` and `_` (for `_.john.doe._` search `john`):\nInstagram can return nothing for such a username even when that account\nis a follower. Returns matching User objects.",
         "operationId": "search_followers_v1_user_search_followers_get",
         "parameters": [
           {
@@ -374,8 +376,10 @@
             "required": true,
             "schema": {
               "type": "string",
+              "description": "Part of a username or full name; drop `.` and `_` at the edges",
               "title": "Query"
-            }
+            },
+            "description": "Part of a username or full name; drop `.` and `_` at the edges"
           },
           {
             "name": "force",
@@ -2494,6 +2498,12 @@
               }
             ],
             "title": "Is Private"
+          },
+          "stories": {
+            "items": {},
+            "type": "array",
+            "title": "Stories",
+            "default": []
           },
           "is_verified": {
             "anyOf": [

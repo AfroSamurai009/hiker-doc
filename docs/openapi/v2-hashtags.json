@@ -5,146 +5,6 @@
     "version": ""
   },
   "paths": {
-    "/v2/hashtag/medias/top": {
-      "get": {
-        "summary": "Hashtag Medias Top Chunk",
-        "description": "Get hashtag chunk of top medias. Returns a list of Media objects.",
-        "operationId": "hashtag_medias_top_chunk_v2_hashtag_medias_top_get",
-        "parameters": [
-          {
-            "name": "name",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Name"
-            }
-          },
-          {
-            "name": "page_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "description": "Use value of field `next_page_id` from response for getting next page",
-              "default": "",
-              "title": "Page Id"
-            },
-            "description": "Use value of field `next_page_id` from response for getting next page"
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v2/hashtag/medias/recent": {
-      "get": {
-        "summary": "Hashtag Medias Recent Chunk",
-        "description": "Get hashtag chunk of recent medias. Returns a list of Media objects.",
-        "operationId": "hashtag_medias_recent_chunk_v2_hashtag_medias_recent_get",
-        "parameters": [
-          {
-            "name": "name",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Name"
-            }
-          },
-          {
-            "name": "page_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "description": "Use value of field `next_page_id` from response for getting next page",
-              "default": "",
-              "title": "Page Id"
-            },
-            "description": "Use value of field `next_page_id` from response for getting next page"
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v2/hashtag/by/name": {
       "get": {
         "summary": "Hashtag By Name",
@@ -219,17 +79,17 @@
         "required": false
       }
     },
-    "/v2/hashtag/medias/clips": {
+    "/v2/hashtag/medias/top": {
       "get": {
-        "summary": "Switch to /v2/fbsearch/reels — this endpoint will be deprecated soon. It currently returns all media types, not just reels.",
-        "description": "Get hashtag chunk of clips (reels). Returns a list of Media objects.",
-        "operationId": "hashtag_medias_clips_chunk_v2_hashtag_medias_clips_get",
+        "summary": "Gone: use /g2/hashtag/medias",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. Use /g2/hashtag/medias instead. Returns a list of Media objects.",
+        "operationId": "hashtag_medias_top_chunk_v2_hashtag_medias_top_get",
         "deprecated": true,
         "parameters": [
           {
             "name": "name",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "title": "Name"
@@ -241,29 +101,135 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Use value of field `next_page_id` from response for getting next page",
-              "default": "",
               "title": "Page Id"
-            },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            }
           },
           {
             "name": "safe_int",
             "in": "query",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
+              "type": "string",
               "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/hashtag/medias/recent": {
+      "get": {
+        "summary": "Gone: Instagram closed the recent tab, no replacement",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. There is no replacement for the recent tab; /g2/hashtag/medias returns hashtag media ranked by relevance. Returns a list of Media objects.",
+        "operationId": "hashtag_medias_recent_chunk_v2_hashtag_medias_recent_get",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "safe_int",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Safe Int"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/hashtag/medias/clips": {
+      "get": {
+        "summary": "Gone: use /g2/hashtag/medias (reels and posts)",
+        "description": "Gone since 2026-11-10: Instagram no longer serves hashtag sections. Use /g2/hashtag/medias (reels and posts). Returns a list of Media objects.",
+        "operationId": "hashtag_medias_clips_chunk_v2_hashtag_medias_clips_get",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "safe_int",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Safe Int"
+            }
           }
         ],
         "responses": {

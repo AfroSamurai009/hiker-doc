@@ -37,6 +37,26 @@
             }
           },
           {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "popular",
+                "recent",
+                "meta_verified",
+                "followers",
+                "following",
+                "questions",
+                "follower_count"
+              ],
+              "type": "string",
+              "description": "Comment order, the same options as in the Instagram app. Not set (default): Instagram's ranking, same as `popular`. **Only `recent` (newest first) is checked to always reach the end of the list** (`next_page_id` = null). In the other orders, on some posts older than ~300 days Instagram never returns the end: `next_page_id` keeps coming and the pages repeat comments you already have. `meta_verified`, `followers`, `following`, `questions` are ranked like `popular`. `follower_count` is chronological like `recent`, but checked on few posts. Pass the same value on every page.",
+              "title": "Sort Order"
+            },
+            "description": "Comment order, the same options as in the Instagram app. Not set (default): Instagram's ranking, same as `popular`. **Only `recent` (newest first) is checked to always reach the end of the list** (`next_page_id` = null). In the other orders, on some posts older than ~300 days Instagram never returns the end: `next_page_id` keeps coming and the pages repeat comments you already have. `meta_verified`, `followers`, `following`, `questions` are ranked like `popular`. `follower_count` is chronological like `recent`, but checked on few posts. Pass the same value on every page."
+          },
+          {
             "name": "safe_int",
             "in": "query",
             "required": false,
@@ -97,7 +117,7 @@
     },
     "/v2/media/info/by/code": {
       "get": {
-        "summary": "Returns 200 for found posts and 404 for unavailable or deleted posts. Other responses are not provided. Doesn't return usertags for video. Note: promoted/ad posts (product_type=ad) may return 404 — use /v1/media/by/code instead for those.",
+        "summary": "Returns 200 for found posts and 404 for unavailable or deleted posts. Other responses are not provided. Doesn't return usertags for video. Note: promoted/ad posts (product_type=ad) may return 404 — use /v1/media/by/code instead for those. Counters: Instagram returns reshare_count only for reels (media_type=2) — for photos/carousels it is absent on this endpoint; use /g2/user/medias (author profile grid) to get reshare_count for any media type. media_repost_count is absent for about half of posts on this endpoint and a repeated request rarely changes that; /g2/user/medias carries it as well.",
         "description": "Get media object",
         "operationId": "media_info_by_code_v2_media_info_by_code_get",
         "parameters": [
@@ -362,7 +382,7 @@
     },
     "/v2/media/info/by/url": {
       "get": {
-        "summary": "Returns 200 for found posts, 404 for unavailable or deleted posts and 400 for malformed URLs (story/share/audio links, numeric IDs, template placeholders) with a hint to the right endpoint. Doesn't return usertags for video. Attention! Use with https://ins...ram.com/p/CA2aJYrg6cZ/. Note: promoted/ad posts (product_type=ad) may return 404 — use /v1/media/by/url instead for those.",
+        "summary": "Returns 200 for found posts, 404 for unavailable or deleted posts and 400 for malformed URLs (story/share/audio links, numeric IDs, template placeholders) with a hint to the right endpoint. Doesn't return usertags for video. Attention! Use with https://ins...ram.com/p/CA2aJYrg6cZ/. Note: promoted/ad posts (product_type=ad) may return 404 — use /v1/media/by/url instead for those. Counters: Instagram returns reshare_count only for reels (media_type=2) — for photos/carousels it is absent on this endpoint; use /g2/user/medias (author profile grid) to get reshare_count for any media type. media_repost_count is absent for about half of posts on this endpoint and a repeated request rarely changes that; /g2/user/medias carries it as well.",
         "description": "Get media object",
         "operationId": "media_info_by_url_v2_media_info_by_url_get",
         "parameters": [
@@ -456,7 +476,7 @@
     },
     "/v2/media/info/by/id": {
       "get": {
-        "summary": "Returns 200 for found posts and 404 for unavailable or deleted posts. Other responses are not provided. Doesn't return usertags for video. Note: promoted/ad posts (product_type=ad) may return 404 — use /v1/media/by/id instead for those.",
+        "summary": "Returns 200 for found posts and 404 for unavailable or deleted posts. Other responses are not provided. Doesn't return usertags for video. Note: promoted/ad posts (product_type=ad) may return 404 — use /v1/media/by/id instead for those. Counters: Instagram returns reshare_count only for reels (media_type=2) — for photos/carousels it is absent on this endpoint; use /g2/user/medias (author profile grid) to get reshare_count for any media type. media_repost_count is absent for about half of posts on this endpoint and a repeated request rarely changes that; /g2/user/medias carries it as well.",
         "description": "Get media object",
         "operationId": "media_info_by_id_v2_media_info_by_id_get",
         "parameters": [
