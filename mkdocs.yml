@@ -50,6 +50,7 @@ markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite
+  - pymdownx.tilde
   - tables
   - attr_list
   - md_in_html
@@ -78,6 +79,7 @@ nav:
     - v2 Stories: api-reference/v2/stories.md
     - v2 Highlights: api-reference/v2/highlights.md
     - v2 Hashtags: api-reference/v2/hashtags.md
+    - v2 Locations: api-reference/v2/locations.md
     - v2 Search: api-reference/v2/search.md
     - v2 Track: api-reference/v2/track.md
     - GraphQL API: api-reference/gql/index.md

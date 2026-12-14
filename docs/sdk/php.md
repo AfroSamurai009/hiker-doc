@@ -14,7 +14,7 @@ $token = "YOUR_TOKEN";
 
 $ch = curl_init();
 curl_setopt_array($ch, [
-    CURLOPT_URL => "https://api.hikerapi.com/v1/user/by/username?username=ronaldo",
+    CURLOPT_URL => "https://api.hikerapi.com/v1/user/by/username?username=cristiano",
     CURLOPT_HTTPHEADER => [
         "x-access-key: $token",
         "accept: application/json",
@@ -87,7 +87,7 @@ $client = new Client([
 ]);
 
 $response = $client->get("/v1/user/by/username", [
-    "query" => ["username" => "ronaldo"],
+    "query" => ["username" => "cristiano"],
 ]);
 
 $user = json_decode($response->getBody(), true);

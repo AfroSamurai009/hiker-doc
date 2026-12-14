@@ -12,7 +12,7 @@ Make your first HikerAPI request in 5 minutes.
 
     ```bash
     curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/user/by/username?username=ronaldo"
+      "https://api.hikerapi.com/v1/user/by/username?username=cristiano"
     ```
 
 === "Python"
@@ -21,7 +21,7 @@ Make your first HikerAPI request in 5 minutes.
     from hikerapi import Client
 
     cl = Client(token="YOUR_TOKEN")
-    user = cl.user_by_username_v1("ronaldo")
+    user = cl.user_by_username_v1("cristiano")
     print(user)
     ```
 
@@ -34,7 +34,7 @@ Make your first HikerAPI request in 5 minutes.
     response = requests.get(
         "https://api.hikerapi.com/v1/user/by/username",
         headers=headers,
-        params={"username": "ronaldo"},
+        params={"username": "cristiano"},
     )
     print(response.json())
     ```
@@ -43,7 +43,7 @@ Make your first HikerAPI request in 5 minutes.
 
     ```javascript
     const response = await fetch(
-      "https://api.hikerapi.com/v1/user/by/username?username=ronaldo",
+      "https://api.hikerapi.com/v1/user/by/username?username=cristiano",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
     const user = await response.json();
@@ -54,14 +54,14 @@ Make your first HikerAPI request in 5 minutes.
 
 ```json
 {
-  "pk": "173560420",
-  "username": "ronaldo",
+  "pk": 173560420,
+  "username": "cristiano",
   "full_name": "Cristiano Ronaldo",
   "is_private": false,
   "is_verified": true,
-  "media_count": 3789,
-  "follower_count": 612000000,
-  "following_count": 582,
+  "media_count": 4169,
+  "follower_count": 679338327,
+  "following_count": 642,
   "biography": "..."
 }
 ```
@@ -110,7 +110,7 @@ import csv
 from hikerapi import Client
 
 cl = Client(token="YOUR_TOKEN")
-user_ids = ["173560420", "12345678"]
+user_ids = ["173560420", "787132"]
 
 with open("users.csv", "w", newline="") as f:
     writer = csv.DictWriter(f, fieldnames=[

@@ -19,7 +19,7 @@ import (
 
 func main() {
     req, _ := http.NewRequest("GET",
-        "https://api.hikerapi.com/v1/user/by/username?username=ronaldo", nil)
+        "https://api.hikerapi.com/v1/user/by/username?username=cristiano", nil)
     req.Header.Set("x-access-key", "YOUR_TOKEN")
     req.Header.Set("accept", "application/json")
 

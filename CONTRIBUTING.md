@@ -18,17 +18,26 @@ uv pip install mkdocs-material neoteroi-mkdocs
 When new endpoints are added or existing ones change:
 
 ```bash
-# 1. Download fresh spec
-curl -s https://api.hikerapi.com/openapi.json | python3 -m json.tool > docs/openapi.json
+# 1. Download fresh spec (2-space indent, as in the repo — keeps the diff readable)
+curl -s https://api.hikerapi.com/openapi.json | python3 -m json.tool --indent 2 > docs/openapi.json
 
 # 2. Regenerate per-resource spec files
 python3 scripts/split_openapi.py
 
-# 3. Check if new resources appeared — may need new .md pages in docs/api-reference/
-# 4. Verify
+# 3. New endpoint? Add its example params to scripts/test_data.py,
+#    then cache a real response for it (docs/examples/ is not committed)
+uvx --with httpx python scripts/fetch_responses.py --token YOUR_TOKEN --missing
+
+# 4. Regenerate the reference pages and the v1/v2 overview tables.
+#    Stops with an error when an endpoint has no page: add its prefix to
+#    RESOURCES in scripts/generate_docs.py and the new page to nav in mkdocs.yml
+uvx --with hikerapi python scripts/generate_docs.py
+
+# 5. Verify: examples call real SDK methods and live endpoints, build is clean
+uvx --with hikerapi python scripts/check_examples.py
 .venv/bin/mkdocs build --strict
 
-# 5. Commit + push
+# 6. Commit + push
 git add docs/openapi.json docs/openapi/ docs/api-reference/
 git commit -m "docs: update API spec"
 git push
@@ -39,6 +48,11 @@ RTD rebuilds automatically on push to master.
 ## Updating content (text, examples, CTA)
 
 Edit the `.md` file directly, commit, push. RTD rebuilds automatically.
+
+Pages under `docs/api-reference/` (except `response-codes.md`) are generated —
+change `scripts/generate_docs.py` instead. After touching code examples run
+`uvx --with hikerapi python scripts/check_examples.py`: it fails when an example
+calls an SDK method that does not exist or an endpoint that has been retired.
 
 ## File structure
 
@@ -64,6 +78,10 @@ docs/
   overrides/                  # Material theme overrides (announcement bar, CSS)
 scripts/
   split_openapi.py            # Splits openapi.json into per-resource files
+  fetch_responses.py          # Caches real API responses for the examples
+  generate_docs.py            # Generates the reference pages and overview tables
+  check_examples.py           # Checks SDK methods and endpoints used in examples
+  endpoint_count_hook.py      # Build hook: {{ endpoint_count }} = live endpoints
 ```
 
 ## Promo links

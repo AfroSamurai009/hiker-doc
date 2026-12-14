@@ -16,29 +16,44 @@ import { Client } from "hikerapi";
 const client = new Client({ token: "YOUR_TOKEN" });
 
 // Get user profile
-const user = await client.v1.userByUsername("ronaldo");
+const user = await client.userByUsernameV1("cristiano");
 console.log(user.follower_count);
 
-// Get followers
-const { users, nextPageId } = await client.v2.userFollowers("173560420");
+// Get the first page of followers
+const [followers, endCursor] = await client.userFollowersChunkGql("173560420");
 ```
+
+CommonJS works too: `const { Client } = require("hikerapi");`
 
 ## Pagination
 
 ```javascript
-let pageId = "";
 const allFollowers = [];
+let cursor = null;
 
 while (true) {
-  const { response, next_page_id } = await client.v2.userFollowers(
+  const [chunk, nextCursor] = await client.userFollowersChunkGql(
     "173560420",
-    { page_id: pageId }
+    null,
+    cursor
   );
-  allFollowers.push(...response.users);
-  if (!next_page_id) break;
-  pageId = next_page_id;
+  allFollowers.push(...chunk);
+  if (!nextCursor) break;
+  cursor = nextCursor;
 }
 ```
+
+## Method naming
+
+SDK methods map 1:1 to API endpoints:
+
+| Endpoint | Method |
+|----------|--------|
+| `GET /v1/user/by/username` | `client.userByUsernameV1()` |
+| `GET /v2/user/by/username` | `client.userByUsernameV2()` |
+| `GET /gql/user/followers/chunk` | `client.userFollowersChunkGql()` |
+
+Pattern: `endpointPathVersion()` in camelCase, arguments in the order of the endpoint parameters.
 
 ## Without SDK
 
@@ -46,7 +61,7 @@ while (true) {
 const headers = { "x-access-key": "YOUR_TOKEN" };
 
 const response = await fetch(
-  "https://api.hikerapi.com/v1/user/by/username?username=ronaldo",
+  "https://api.hikerapi.com/v1/user/by/username?username=cristiano",
   { headers }
 );
 const user = await response.json();

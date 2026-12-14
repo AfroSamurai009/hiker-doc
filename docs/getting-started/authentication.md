@@ -14,7 +14,7 @@ All HikerAPI requests require an API key passed via the `x-access-key` header.
 
     ```bash
     curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/user/by/username?username=ronaldo"
+      "https://api.hikerapi.com/v1/user/by/username?username=cristiano"
     ```
 
 === "Python SDK"

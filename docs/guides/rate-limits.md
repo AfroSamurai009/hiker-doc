@@ -51,13 +51,13 @@ semaphore = asyncio.Semaphore(rate_limit)
 
 async def get_followers(user_id: str) -> list:
     async with httpx.AsyncClient(timeout=20) as client:
-        params = {"user_id": user_id, "page_id": "", "force": "on"}
+        params = {"user_id": user_id}
         followers = []
 
         while True:
             async with semaphore:
                 response = await client.get(
-                    "https://api.hikerapi.com/v2/user/followers",
+                    "https://api.hikerapi.com/g2/user/followers",
                     params=params,
                     headers=headers,
                 )
@@ -80,7 +80,7 @@ async def get_followers(user_id: str) -> list:
 
 
 async def main():
-    user_ids = ["1553030189", "12345", "4238157586"]
+    user_ids = ["173560420", "787132", "528817151"]
     tasks = [asyncio.create_task(get_followers(uid)) for uid in user_ids]
     results = await asyncio.gather(*tasks)
     print(f"Got followers for {len(results)} users")

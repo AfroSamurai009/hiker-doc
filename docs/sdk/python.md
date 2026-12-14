@@ -16,12 +16,12 @@ from hikerapi import Client
 cl = Client(token="YOUR_TOKEN")
 
 # Get user profile
-user = cl.user_by_username_v1("ronaldo")
-print(user["follower_count"])  # 612000000
+user = cl.user_by_username_v1("cristiano")
+print(user["follower_count"])  # 679338327
 
 # Get user's recent media
-medias, end_cursor = cl.user_medias_chunk_v1(user_id=user["pk"])
-for media in medias:
+page = cl.user_medias_g2(user_id=user["pk"])
+for media in page["response"]["items"]:
     print(media["code"], media["like_count"])
 ```
 
@@ -34,7 +34,7 @@ from hikerapi import AsyncClient
 
 async def main():
     cl = AsyncClient(token="YOUR_TOKEN")
-    user = await cl.user_by_username_v1("ronaldo")
+    user = await cl.user_by_username_v1("cristiano")
     followers, end_cursor = await cl.user_followers_chunk_gql(user_id=user["pk"])
     print(f"Got {len(followers)} followers")
 
@@ -65,12 +65,11 @@ SDK methods map 1:1 to API endpoints:
 | Endpoint | Method |
 |----------|--------|
 | `GET /v1/user/by/username` | `cl.user_by_username_v1()` |
-| `GET /v2/user/followers` | `cl.user_followers_v2()` |
-| `GET /gql/comments/chunk` | `cl.comments_chunk_gql()` |
+| `GET /g2/user/followers` | `cl.user_followers_g2()` |
+| `GET /gql/user/followers/chunk` | `cl.user_followers_chunk_gql()` |
 
 Pattern: `endpoint_path_version()` — see [API Reference](../api-reference/v1/index.md) for all endpoints.
 
 ## Source code
 
-- PyPI: [hikerapi](https://pypi.org/project/hikerapi/)
-- Version: 1.7.7
+- PyPI: [hikerapi](https://pypi.org/project/hikerapi/) — the latest version and changelog

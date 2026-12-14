@@ -30,7 +30,7 @@ Access public Instagram profiles, posts, stories, reels, comments, followers, ha
 
     ---
 
-    Official clients for Python, JavaScript, Go, and PHP
+    Official clients for Python and JavaScript, ready-made examples for Go and PHP
 
     [:octicons-arrow-right-24: View SDKs](sdk/python.md)
 
@@ -38,7 +38,7 @@ Access public Instagram profiles, posts, stories, reels, comments, followers, ha
 
 ## Why HikerAPI?
 
-<div class="grid cards" markdown>
+<div class="grid cards stats" markdown>
 
 -   **10,000+**{ .stat-number }
 
@@ -62,12 +62,12 @@ Access public Instagram profiles, posts, stories, reels, comments, followers, ha
 
 ```bash
 curl -H "x-access-key: YOUR_TOKEN" \
-  "https://api.hikerapi.com/v1/user/by/username?username=ronaldo"
+  "https://api.hikerapi.com/v1/user/by/username?username=cristiano"
 ```
 
 ```json
-{"pk": "173560420", "username": "ronaldo", "full_name": "Cristiano Ronaldo",
- "is_verified": true, "follower_count": 612000000, ...}
+{"pk": 173560420, "username": "cristiano", "full_name": "Cristiano Ronaldo",
+ "is_verified": true, "follower_count": 679338327, ...}
 ```
 
 <small>Don't have a token yet? [Get 100 free requests →](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=home-snippet){ target=_blank }</small>
