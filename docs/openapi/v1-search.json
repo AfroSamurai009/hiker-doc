@@ -109,92 +109,6 @@
         "required": false
       }
     },
-    "/v1/fbsearch/places": {
-      "get": {
-        "summary": "Fbsearch Places",
-        "description": "Search locations. Returns a list of matching results.",
-        "operationId": "fbsearch_places_v1_fbsearch_places_get",
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Query"
-            }
-          },
-          {
-            "name": "lat",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": 40.74,
-              "title": "Lat"
-            }
-          },
-          {
-            "name": "lng",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": -73.94,
-              "title": "Lng"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Location"
-                  },
-                  "title": "Response Fbsearch Places V1 Fbsearch Places Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_places_v1(query=\"Berlin\", lat=None, lng=None)\n",
-            "label": "Python"
-          }
-        ],
-        "required": false
-      }
-    },
     "/v1/search/music": {
       "get": {
         "summary": "Search Music",
@@ -499,6 +413,14 @@
         ],
         "required": false
       }
+    },
+    "/v1/fbsearch/places": {
+      "get": {
+        "summary": "Gone: use /v2/location/search (different contract)",
+        "description": "Retired. Use /v2/location/search (place suggestions; different contract). Returns a list of matching results.",
+        "operationId": "fbsearch_places_v1_fbsearch_places_get",
+        "deprecated": true
+      }
     }
   },
   "components": {
@@ -572,159 +494,6 @@
           "name"
         ],
         "title": "Hashtag"
-      },
-      "Location": {
-        "properties": {
-          "pk": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pk"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "phone": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Phone",
-            "default": ""
-          },
-          "website": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Website",
-            "default": ""
-          },
-          "category": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Category",
-            "default": ""
-          },
-          "hours": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hours",
-            "default": {}
-          },
-          "address": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Address",
-            "default": ""
-          },
-          "city": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "City",
-            "default": ""
-          },
-          "zip": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Zip",
-            "default": ""
-          },
-          "lng": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lng"
-          },
-          "lat": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lat"
-          },
-          "external_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "External Id"
-          },
-          "external_id_source": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "External Id Source"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "Location"
       },
       "Share": {
         "properties": {

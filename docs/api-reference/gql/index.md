@@ -12,15 +12,27 @@ Instagram GraphQL endpoints with cursor-based pagination.
 ### GET /g2/hashtag/medias
 
 Hashtag media the way the Instagram app shows them: reels and posts
-ranked by relevance, not sorted by date, no top/recent tabs. For the newest
-posts use /v2/hashtag/medias/recent while Instagram still serves it. First
-page usually has ~8 items (sometimes 20), next pages ~20. page_id expires
-in 24 hours. Returns a list of Media objects.
+ranked by relevance, not sorted by date, no top/recent tabs. There is no
+route for the newest posts: Instagram no longer serves hashtag media by
+date. First page usually has ~8 items (sometimes 20), next pages ~20.
+page_id expires in 24 hours.
+
+By default, suspicious first pages (empty or a header/filler unit) trigger
+a hashtag existence check. A fresh positive cache entry (5 minutes) skips
+that lookup at no extra cost. Otherwise the lookup is billed normally:
+a successful page can cost reqs=2 instead of 1. Failed-attempt and error
+billing rules are unchanged; reqs=2 is not charged on every request.
+
+force=true skips the existence check and its cost. A missing hashtag may
+then return unrelated media or an empty 200 instead of 404. Empty-page
+and upstream-error retries still apply. A cached positive result may be
+stale for up to 5 minutes after a hashtag becomes unavailable. Returns a list of Media objects.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `name` | string | Yes | Name |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
+| `force` | boolean | No | Skip hashtag existence check; may return unrelated media or empty 200 for a missing hashtag |
 
 === "curl"
 
@@ -1402,7 +1414,7 @@ extracted `[comments, cursor]` response. Returns a list of Comment objects.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `media_id` | string | Yes | Media Id |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -1568,7 +1580,7 @@ missing. Not a drop-in replacement: JSON layout and cursor differ. Returns a lis
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `count` | integer | No | Requested page size; Instagram currently returns at most 12 |
 
 === "curl"
@@ -1845,7 +1857,7 @@ Get part (one page) of followers users with cursor. Returns a list of User objec
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -1985,7 +1997,7 @@ is a follower. Returns a list of User objects.
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
 | `query` | string | Yes | Part of a username or full name; drop `.` and `_` at the edges |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `force` | boolean | No | Skip account privacy check |
 
 === "curl"
@@ -2110,7 +2122,7 @@ Get part (one page) of following users with cursor. Returns a list of User objec
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -2250,7 +2262,7 @@ follows that account. Returns a list of User objects.
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
 | `query` | string | Yes | Part of a username or full name; drop `.` and `_` at the edges |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `force` | boolean | No | Skip account privacy check |
 
 === "curl"
@@ -2378,7 +2390,7 @@ Get part (one page) of user medias. Returns a list of Media objects.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `next_page_id` | string | No | Next Page Id |
+| `next_page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `flat` | boolean | No | Flat |
 
 === "curl"
@@ -3778,7 +3790,7 @@ Web posts use a username and a raw envelope distinct from /g2/user/medias.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `username` | string | Yes | Username |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -4903,7 +4915,7 @@ missing. Not a drop-in replacement: JSON layout and cursor differ.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -5308,7 +5320,7 @@ Web alternative to /v2/user/tag/medias with its own raw envelope. Returns a list
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -5620,7 +5632,7 @@ Get likers on a comment
 |-----------|------|----------|-------------|
 | `comment_id` | string | No | Comment Id |
 | `media_id` | string | No | Media Id |
-| `end_cursor` | string | No | End Cursor |
+| `end_cursor` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -6224,7 +6236,10 @@ Returns clips metadata (audio/music/appreciation) for up to 10 medias
 
 ### GET /gql/media/likers
 
-Get likers on a media (paging is unavailable on this endpoint). Returns a list of User objects.
+Get likers on a media (paging is unavailable on this endpoint).
+
+The upstream response omits friendship_status.muting and
+friendship_status.is_muting_reel. Returns a list of User objects.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -6406,7 +6421,7 @@ discriminate by `__typename` (`XDTUserDict` / `XDTMediaDict`).
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `query` | string | Yes | Query |
-| `end_cursor` | string | No | End Cursor |
+| `end_cursor` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `flat` | boolean | No | Flatten stream_rows into a single items[] list |
 
 === "curl"
@@ -6685,7 +6700,7 @@ Get user clips. Returns a list of Media objects (Reels).
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `max_id` | string | No | Max Id |
+| `max_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `sort_by_views` | boolean | No | Sort By Views |
 | `flat` | boolean | No | Flatten nested media objects into a single list |
 
@@ -7357,7 +7372,7 @@ Get user clips. Returns a list of Media objects (Reels).
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `end_cursor` | string | No | End Cursor |
+| `end_cursor` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `force` | boolean | No | Skip account privacy check |
 
 === "curl"
@@ -7485,7 +7500,7 @@ Get user clips. Returns a list of Media objects (Reels).
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `end_cursor` | string | No | End Cursor |
+| `end_cursor` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `force` | boolean | No | Skip account privacy check |
 
 === "curl"
@@ -7584,7 +7599,7 @@ Highlights: `response.data.highlights.edges[].node`. Pass `next_page_id` as
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `page_id` | string | No | Use next_page_id from the previous response |
+| `page_id` | string | No | Use next_page_id from the previous response. The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `count` | integer | No | Requested page size; Instagram may return a different size |
 
 === "curl"
@@ -7712,7 +7727,7 @@ Get user medias. Returns a list of Media objects.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `profile_grid_items_cursor` | string | No | Profile Grid Items Cursor |
+| `profile_grid_items_cursor` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `flat` | boolean | No | Flatten nested media objects into a single list |
 
 === "curl"
@@ -8640,7 +8655,7 @@ Get user media reposts
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `repost_next_max_id` | string | No | Repost Next Max Id |
+| `repost_next_max_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `flat` | boolean | No | Flatten nested response into simple items list |
 
 === "curl"

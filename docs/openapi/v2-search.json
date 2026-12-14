@@ -27,7 +27,8 @@
             "schema": {
               "type": "string",
               "title": "Page Token"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -135,7 +136,8 @@
             "schema": {
               "type": "string",
               "title": "Next Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -232,7 +234,8 @@
             "schema": {
               "type": "string",
               "title": "Page Token"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -298,89 +301,6 @@
           {
             "lang": "Python",
             "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.search_hashtags_v2(query=\"love\")\n",
-            "label": "Python"
-          }
-        ],
-        "required": false
-      }
-    },
-    "/v2/fbsearch/places": {
-      "get": {
-        "summary": "Fbsearch Places",
-        "description": "Search places. Returns a list of matching results.",
-        "operationId": "fbsearch_places_v2_fbsearch_places_get",
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Query"
-            }
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Fbsearch Places V2 Fbsearch Places Get"
-                },
-                "example": {
-                  "items": [
-                    {
-                      "location": {
-                        "...": "..."
-                      },
-                      "title": "New York",
-                      "subtitle": "3.1mi"
-                    },
-                    "... (29 more items)"
-                  ],
-                  "has_more": false,
-                  "rank_token": "rank_token_value...",
-                  "status": "ok"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_places_v2(query=\"rock\")\n",
             "label": "Python"
           }
         ],
@@ -479,7 +399,8 @@
             "schema": {
               "type": "string",
               "title": "Page Token"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -714,86 +635,10 @@
     },
     "/v2/search/places": {
       "get": {
-        "summary": "Prefer using /v3/fbsearch/places as this endpoint will be deprecated soon",
-        "description": "Search places. Returns a list of matching results.",
+        "summary": "Gone: use /v2/location/search (different contract)",
+        "description": "Retired. Use /v2/location/search (place suggestions; different contract). Returns a list of matching results.",
         "operationId": "search_places_v2_search_places_get",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Query"
-            }
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Search Places V2 Search Places Get"
-                },
-                "example": {
-                  "items": [
-                    {
-                      "location": {
-                        "...": "..."
-                      },
-                      "title": "New York",
-                      "subtitle": "3.1mi"
-                    },
-                    "... (29 more items)"
-                  ],
-                  "has_more": false,
-                  "rank_token": "rank_token_value...",
-                  "status": "ok"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_places_v2(query=\"rock\")\n",
-            "label": "Python"
-          }
-        ],
-        "required": false
+        "deprecated": true
       }
     },
     "/v2/fbsearch/topsearch": {
@@ -854,6 +699,14 @@
           }
         ],
         "required": false
+      }
+    },
+    "/v2/fbsearch/places": {
+      "get": {
+        "summary": "Gone: use /v2/location/search (different contract)",
+        "description": "Retired. Use /v2/location/search (place suggestions; different contract). Returns a list of matching results.",
+        "operationId": "fbsearch_places_v2_fbsearch_places_get",
+        "deprecated": true
       }
     }
   },

@@ -5,7 +5,7 @@ Get audio tracks, likers, and associated media.
 !!! info "Authentication & errors"
     All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
 
-**Endpoints:** [`/v2/track/by/canonical/id`](#get-v2trackbycanonicalid) | [`/v2/track/by/id`](#get-v2trackbyid) | [`/v2/track/stream/by/id`](#get-v2trackstreambyid) | [`/v3/fbsearch/accounts`](#get-v3fbsearchaccounts) | [`/v3/fbsearch/places`](#get-v3fbsearchplaces) | [`/v3/media/likers`](#get-v3medialikers)
+**Endpoints:** [`/v2/track/by/canonical/id`](#get-v2trackbycanonicalid) | [`/v2/track/by/id`](#get-v2trackbyid) | [`/v2/track/stream/by/id`](#get-v2trackstreambyid) | [`/v3/fbsearch/accounts`](#get-v3fbsearchaccounts) | [`/v3/media/likers`](#get-v3medialikers)
 
 ---
 
@@ -16,7 +16,7 @@ Get music track object by canonical_id. Returns audio track data.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `canonical_id` | string | Yes | Canonical Id |
-| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page |
+| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
 === "curl"
@@ -1341,7 +1341,7 @@ Get music track object by id. Returns audio track data.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `track_id` | string | Yes | Track Id |
-| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page |
+| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
 === "curl"
@@ -2639,7 +2639,7 @@ Get music track object by id. Returns audio track data.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `track_id` | string | Yes | Track Id |
-| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page |
+| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
 === "curl"
@@ -3862,7 +3862,7 @@ Search accounts. Returns a list of matching results.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `query` | string | Yes | Query |
-| `page_token` | string | No | Page Token |
+| `page_token` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -4068,118 +4068,6 @@ Search accounts. Returns a list of matching results.
 
 ---
 
-### GET /v3/fbsearch/places
-
-Search places. Returns a list of matching results.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `query` | string | Yes | Query |
-
-=== "curl"
-
-    ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v3/fbsearch/places?query=natgeo"
-    ```
-
-=== "Python"
-
-    ```python
-    from hikerapi import Client
-
-    cl = Client(token="YOUR_TOKEN")
-    result = cl.fbsearch_places_v3(query="natgeo")
-    ```
-
-=== "Python (requests)"
-
-    ```python
-    import requests
-
-    response = requests.get(
-        "https://api.hikerapi.com/v3/fbsearch/places",
-        headers={"x-access-key": "YOUR_TOKEN"},
-        params={"query": "natgeo"},
-    )
-    print(response.json())
-    ```
-
-=== "JavaScript"
-
-    ```javascript
-    const response = await fetch(
-      "https://api.hikerapi.com/v3/fbsearch/places?query=natgeo",
-      { headers: { "x-access-key": "YOUR_TOKEN" } }
-    );
-    const data = await response.json();
-    ```
-
-<details>
-<summary>Example response</summary>
-
-```json
-{
-  "items": [
-    {
-      "location": {
-        "pk": 338815492647410,
-        "facebook_places_id": 338815492647410,
-        "external_source": "facebook_places",
-        "name": "Mangar NatGeo News",
-        "address": "",
-        "city": "",
-        "has_viewer_saved": false,
-        "short_name": "Mangar NatGeo News",
-        "lng": 35.735943781561,
-        "lat": 0.49440278162708
-      },
-      "title": "Mangar NatGeo News",
-      "subtitle": ""
-    },
-    {
-      "location": {
-        "pk": 103142692753506,
-        "facebook_places_id": 103142692753506,
-        "external_source": "facebook_places",
-        "name": "NatGeo Fish",
-        "address": "8593 Fawn St. Brooklyn",
-        "city": "",
-        "has_viewer_saved": false,
-        "short_name": "NatGeo Fish",
-        "lng": -73.89254,
-        "lat": 40.66595
-      },
-      "title": "NatGeo Fish",
-      "subtitle": "8593 Fawn St. Brooklyn"
-    },
-    {
-      "location": {
-        "pk": 1724659944316666,
-        "facebook_places_id": 1724659944316666,
-        "external_source": "facebook_places",
-        "name": "NatGeo English",
-        "address": "",
-        "city": "",
-        "has_viewer_saved": false,
-        "short_name": "NatGeo English",
-        "lng": -0.59521803433985,
-        "lat": 39.624667886102
-      },
-      "title": "NatGeo English",
-      "subtitle": ""
-    }
-  ],
-  "has_more": false,
-  "rank_token": "1775669268716|6b8da1c570bd8b15f4e0e6fb1ec3416ae3000e143161dd9206412a55c803bfe3",
-  "status": "ok"
-}
-```
-
-</details>
-
----
-
 ### GET /v3/media/likers
 
 Get a post's likers (ranked, capped ~200). Returns a list of User objects.
@@ -4281,6 +4169,11 @@ Get a post's likers (ranked, capped ~200). Returns a list of User objects.
 ## Deprecated endpoints
 
 These endpoints are deprecated — use the recommended alternatives. Retired ones respond with **410 Gone** and are never charged (see [Response Codes](../response-codes.md)); the rest still work but will be removed in a future version.
+
+### ~~GET /v3/fbsearch/places~~
+
+!!! warning
+    Gone: use /v2/location/search (different contract)
 
 ### ~~GET /v3/fbsearch/reels~~
 

@@ -58,6 +58,7 @@ RESOURCES = {
     "v2/stories": {"prefixes": ["/v2/story/"], "excludes": []},
     "v2/highlights": {"prefixes": ["/v2/highlight/"], "excludes": []},
     "v2/hashtags": {"prefixes": ["/v2/hashtag/"], "excludes": []},
+    "v2/locations": {"prefixes": ["/v2/location/"], "excludes": []},
     "v2/search": {
         "prefixes": ["/v2/search/", "/v2/fbsearch/"],
         "excludes": [],
@@ -83,6 +84,7 @@ OUTPUT_FILES = {
     "v2/stories": API_REF_DIR / "v2" / "stories.md",
     "v2/highlights": API_REF_DIR / "v2" / "highlights.md",
     "v2/hashtags": API_REF_DIR / "v2" / "hashtags.md",
+    "v2/locations": API_REF_DIR / "v2" / "locations.md",
     "v2/search": API_REF_DIR / "v2" / "search.md",
     "v2/track": API_REF_DIR / "v2" / "track.md",
     "gql": API_REF_DIR / "gql" / "index.md",
@@ -105,6 +107,7 @@ SPEC_FILES = {
     "v2/stories": "v2-stories.json",
     "v2/highlights": "v2-highlights.json",
     "v2/hashtags": "v2-hashtags.json",
+    "v2/locations": "v2-locations.json",
     "v2/search": "v2-search.json",
     "v2/track": "v2-track.json",
     "gql": "gql.json",
@@ -166,6 +169,10 @@ PAGE_META = {
         "Hashtag Endpoints",
         "Get hashtag info and media.",
     ),
+    "v2/locations": (
+        "Location Endpoints",
+        "Search map places by text.",
+    ),
     "v2/search": (
         "Search Endpoints",
         "Search across users, hashtags, places, reels.",
@@ -198,11 +205,42 @@ UTM = {
     "v2/stories": "api-v2-stories",
     "v2/highlights": "api-v2-highlights",
     "v2/hashtags": "api-v2-hashtags",
+    "v2/locations": "api-v2-locations",
     "v2/search": "api-v2-search",
     "v2/track": "api-v2-track",
     "gql": "api-gql",
     "system": "api-system",
 }
+
+# ── Overview pages (v1/index.md, v2/index.md) ───────────────────
+# Their resource table is generated too: typed by hand it lost the Shop row
+# and kept counts of endpoints that had been retired.
+
+OVERVIEW_FILES = {
+    "v1": API_REF_DIR / "v1" / "index.md",
+    "v2": API_REF_DIR / "v2" / "index.md",
+}
+
+OVERVIEW_ROWS = {
+    "v1/user": ("User", "Profiles, followers, following"),
+    "v1/media": ("Media", "Posts, reels, likes, comments"),
+    "v1/stories": ("Stories", "User stories"),
+    "v1/highlights": ("Highlights", "Story highlights"),
+    "v1/hashtags": ("Hashtags", "Hashtag info and media"),
+    "v1/locations": ("Locations", "Location info and media"),
+    "v1/shop": ("Shop", "Seller info, collections, products"),
+    "v1/search": ("Search", "Search users, hashtags, music"),
+    "v2/user": ("User", "Profiles, followers, following, streams"),
+    "v2/media": ("Media", "Posts, reels, likes, comments"),
+    "v2/stories": ("Stories", "User stories"),
+    "v2/highlights": ("Highlights", "Story highlights"),
+    "v2/hashtags": ("Hashtags", "Hashtag info and media"),
+    "v2/locations": ("Locations", "Place search by text"),
+    "v2/search": ("Search", "Search users, hashtags, reels"),
+    "v2/track": ("Track", "Audio tracks and music"),
+}
+
+OVERVIEW_HEADER = "| Resource | Description | Endpoints |"
 
 MAX_RESPONSE_LINES = 80
 
@@ -672,6 +710,35 @@ def _generate_page(resource_key, spec, sdk_sigs):
     return "\n".join(lines)
 
 
+def _overview_table(version, full_spec):
+    """Resource table of an overview page: one row per page, live endpoints."""
+    lines = [OVERVIEW_HEADER, "|----------|-------------|-----------|"]
+    for resource_key in RESOURCES:
+        if not resource_key.startswith(f"{version}/"):
+            continue
+        label, description = OVERVIEW_ROWS[resource_key]
+        live = [
+            ep
+            for ep in _get_endpoints_for_resource(full_spec, resource_key)
+            if not full_spec["paths"][ep].get("get", {}).get("deprecated")
+        ]
+        page = OUTPUT_FILES[resource_key].name
+        lines.append(f"| [{label}]({page}) | {description} | {len(live)} |")
+    return lines
+
+
+def _update_overview(version, full_spec):
+    """Replace the resource table in v1/index.md or v2/index.md."""
+    overview_file = OVERVIEW_FILES[version]
+    lines = overview_file.read_text().split("\n")
+    start = lines.index(OVERVIEW_HEADER)
+    end = start
+    while end < len(lines) and lines[end].startswith("|"):
+        end += 1
+    lines[start:end] = _overview_table(version, full_spec)
+    overview_file.write_text("\n".join(lines))
+
+
 def _load_full_spec():
     """Load the full openapi.json spec."""
     source = DOCS_DIR / "openapi.json"
@@ -687,7 +754,25 @@ def _load_resource_spec(resource_key):
         return json.load(f)
 
 
+def _uncovered_paths(full_spec):
+    """Paths of the full spec that no resource page would render."""
+    covered = set()
+    for resource_key in RESOURCES:
+        covered.update(_get_endpoints_for_resource(full_spec, resource_key))
+    return sorted(set(full_spec.get("paths", {})) - covered)
+
+
 def main():
+    # A path outside every RESOURCES prefix used to be dropped silently:
+    # /v2/location/search went live and never reached the docs. Fail instead.
+    full_spec = _load_full_spec()
+    uncovered = _uncovered_paths(full_spec)
+    if uncovered:
+        print("ERROR: endpoints without a docs page (add them to RESOURCES):")
+        for path in uncovered:
+            print(f"  {path}")
+        sys.exit(1)
+
     print("Loading SDK signatures...")
     sdk_sigs = _load_sdk_signatures()
     print(f"  Found {len(sdk_sigs)} SDK methods")
@@ -708,6 +793,10 @@ def main():
         output_file.parent.mkdir(parents=True, exist_ok=True)
         output_file.write_text(markdown)
         print(f"  -> {output_file.relative_to(DOCS_DIR.parent)}")
+
+    for version in OVERVIEW_FILES:
+        _update_overview(version, full_spec)
+        print(f"\nOverview table -> {version}/index.md")
 
     print(f"\nDone: {total_endpoints} endpoints across " f"{len(RESOURCES)} pages")
 

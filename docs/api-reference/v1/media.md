@@ -438,7 +438,7 @@ reuse a v1 cursor. This v1 endpoint remains available. Returns a list of Comment
 |-----------|------|----------|-------------|
 | `id` | string | Yes | Id |
 | `min_id` | string | No | Min Id |
-| `max_id` | string | No | Max Id |
+| `max_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `can_support_threading` | boolean | No | Can Support Threading |
 
 === "curl"

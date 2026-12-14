@@ -86,7 +86,7 @@ Get comments on a media. Returns a list of Comment objects.
 | `can_support_threading` | boolean | No | Can Support Threading |
 | `sort_order` | string | No | Comment order, the same options as in the Instagram app. Not set (default): Instagram's ranking, same as `popular`. **Only `recent` (newest first) is checked to always reach the end of the list** (`next_page_id` = null). In the other orders, on some posts older than ~300 days Instagram never returns the end: `next_page_id` keeps coming and the pages repeat comments you already have. `meta_verified`, `followers`, `following`, `questions` are ranked like `popular`. `follower_count` is chronological like `recent`, but checked on few posts. Pass the same value on every page. |
 | `safe_int` | boolean | No | Convert all big integers to strings |
-| `page_id` | string | No | Page Id |
+| `page_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 

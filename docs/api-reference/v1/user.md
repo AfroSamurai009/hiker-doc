@@ -354,7 +354,7 @@ Trial publications have no "reshare_count" field if you need to filter them. Ret
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `end_cursor` | string | No | End Cursor |
+| `end_cursor` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -664,7 +664,7 @@ Get part (one page) of followers users with cursor. Returns a list of User objec
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `max_id` | string | No | Max Id |
+| `max_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -758,7 +758,7 @@ Get part (one page) of following users with cursor. Returns a list of User objec
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `max_id` | string | No | Max Id |
+| `max_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -1417,7 +1417,7 @@ Get usertag medias
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
-| `max_id` | string | No | Max Id |
+| `max_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 

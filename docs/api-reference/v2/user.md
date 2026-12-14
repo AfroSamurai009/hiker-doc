@@ -1151,7 +1151,7 @@ Get user clips. Returns a list of Media objects (Reels).
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | No | Id of user account |
-| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page |
+| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
 === "curl"
@@ -2481,7 +2481,7 @@ Get part (one page) of following users. Returns a list of User objects.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | No | Id of user account |
-| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page |
+| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
 === "curl"
@@ -2614,7 +2614,7 @@ Get part (one page) of following users. Returns a list of User objects.
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User Id |
 | `amount` | integer | No | Deprecated and ignored. Use page_id / next_page_id to paginate. |
-| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page |
+| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `force` | boolean | No | Skip account privacy check |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
@@ -2863,7 +2863,7 @@ Get part (one page) of following users. Returns a list of User objects.
 |-----------|------|----------|-------------|
 | `username` | string | Yes | Username |
 | `amount` | integer | No | Deprecated and ignored. Use page_id / next_page_id to paginate. |
-| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page |
+| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `force` | boolean | No | Skip account privacy check |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
@@ -4591,7 +4591,7 @@ Get usertag medias
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | No | Id of user account |
-| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page |
+| `page_id` | string | No | Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
 === "curl"

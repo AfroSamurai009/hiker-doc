@@ -86,7 +86,8 @@
               "type": "string",
               "default": "",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "can_support_threading",

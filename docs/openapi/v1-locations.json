@@ -27,7 +27,8 @@
             "schema": {
               "type": "string",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -295,7 +296,8 @@
             "schema": {
               "type": "string",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {

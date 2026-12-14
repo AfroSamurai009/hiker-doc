@@ -197,6 +197,8 @@ ENDPOINT_PARAMS = {
     "/v1/location/medias/recent/chunk": {"location_pk": LOCATION_PK},
     "/v1/location/search": {"lat": 40.7128, "lng": -74.0060},
     "/v1/location/guides": {"location_pk": LOCATION_PK},
+    # Location — v2
+    "/v2/location/search": {"query": "Louvre"},
     # Hashtag — v1
     "/v1/hashtag/by/name": {"name": HASHTAG_NAME},
     "/v1/hashtag/medias/top": {"name": HASHTAG_NAME},

@@ -27,7 +27,8 @@
             "schema": {
               "type": "string",
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "flat",
@@ -106,7 +107,8 @@
             "schema": {
               "type": "string",
               "title": "Profile Grid Items Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "flat",
@@ -194,7 +196,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -303,7 +306,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -405,7 +409,8 @@
             "schema": {
               "type": "string",
               "title": "Repost Next Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "flat",
@@ -472,7 +477,8 @@
             "schema": {
               "type": "string",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "sort_by_views",
@@ -563,7 +569,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -623,7 +630,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -726,7 +734,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "count",
@@ -831,7 +840,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -920,7 +930,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -993,7 +1004,8 @@
             "schema": {
               "type": "string",
               "title": "Next Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "flat",
@@ -1069,7 +1081,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -1140,7 +1153,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -1214,7 +1228,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -1294,7 +1309,7 @@
               "description": "Use next_page_id from the previous response",
               "title": "Page Id"
             },
-            "description": "Use next_page_id from the previous response"
+            "description": "Use next_page_id from the previous response. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "count",
@@ -1642,7 +1657,7 @@
     "/gql/media/likers": {
       "get": {
         "summary": "Media Likers",
-        "description": "Get likers on a media (paging is unavailable on this endpoint). Returns a list of User objects.",
+        "description": "Get likers on a media (paging is unavailable on this endpoint).\n\nThe upstream response omits friendship_status.muting and\nfriendship_status.is_muting_reel. Returns a list of User objects.",
         "operationId": "media_likers_gql_media_likers_get",
         "parameters": [
           {
@@ -1680,8 +1695,6 @@
                       "blocking": false,
                       "is_feed_favorite": false,
                       "following": false,
-                      "is_muting_reel": false,
-                      "muting": false,
                       "outgoing_request": false,
                       "followed_by": false,
                       "incoming_request": false,
@@ -1813,7 +1826,8 @@
               "type": "string",
               "default": "",
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -1913,7 +1927,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -1969,8 +1984,8 @@
     },
     "/g2/hashtag/medias": {
       "get": {
-        "summary": "Get hashtag medias as the Instagram app shows them (one request required)",
-        "description": "Hashtag media the way the Instagram app shows them: reels and posts\nranked by relevance, not sorted by date, no top/recent tabs. For the newest\nposts use /v2/hashtag/medias/recent while Instagram still serves it. First\npage usually has ~8 items (sometimes 20), next pages ~20. page_id expires\nin 24 hours. Returns a list of Media objects.",
+        "summary": "Get hashtag medias as the Instagram app shows them",
+        "description": "Hashtag media the way the Instagram app shows them: reels and posts\nranked by relevance, not sorted by date, no top/recent tabs. There is no\nroute for the newest posts: Instagram no longer serves hashtag media by\ndate. First page usually has ~8 items (sometimes 20), next pages ~20.\npage_id expires in 24 hours.\n\nBy default, suspicious first pages (empty or a header/filler unit) trigger\na hashtag existence check. A fresh positive cache entry (5 minutes) skips\nthat lookup at no extra cost. Otherwise the lookup is billed normally:\na successful page can cost reqs=2 instead of 1. Failed-attempt and error\nbilling rules are unchanged; reqs=2 is not charged on every request.\n\nforce=true skips the existence check and its cost. A missing hashtag may\nthen return unrelated media or an empty 200 instead of 404. Empty-page\nand upstream-error retries still apply. A cached positive result may be\nstale for up to 5 minutes after a hashtag becomes unavailable. Returns a list of Media objects.",
         "operationId": "hashtag_medias_g2_hashtag_medias_get",
         "parameters": [
           {
@@ -1989,7 +2004,20 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Skip hashtag existence check; may return unrelated media or empty 200 for a missing hashtag",
+              "default": false,
+              "title": "Force"
+            },
+            "description": "Skip hashtag existence check; may return unrelated media or empty 200 for a missing hashtag"
           }
         ],
         "responses": {
@@ -2320,7 +2348,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -2554,7 +2583,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -2790,7 +2820,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -2882,7 +2913,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {

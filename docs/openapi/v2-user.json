@@ -333,7 +333,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -414,7 +414,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -599,7 +599,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -777,7 +777,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -901,7 +901,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -1345,7 +1345,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -1427,7 +1427,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -1509,7 +1509,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {

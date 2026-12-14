@@ -5,113 +5,7 @@ Search users, hashtags, locations, and music.
 !!! info "Authentication & errors"
     All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
 
-**Endpoints:** [`/v1/fbsearch/places`](#get-v1fbsearchplaces) | [`/v1/fbsearch/topsearch/hashtags`](#get-v1fbsearchtopsearchhashtags) | [`/v1/search/hashtags`](#get-v1searchhashtags) | [`/v1/search/music`](#get-v1searchmusic) | [`/v1/search/users`](#get-v1searchusers) | [`/v1/share/by/code`](#get-v1sharebycode) | [`/v1/share/by/url`](#get-v1sharebyurl) | [`/v1/share/reel/by/url`](#get-v1sharereelbyurl)
-
----
-
-### GET /v1/fbsearch/places
-
-Search locations. Returns a list of matching results.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `query` | string | Yes | Query |
-| `lat` | number | No | Lat |
-| `lng` | number | No | Lng |
-
-=== "curl"
-
-    ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/fbsearch/places?query=natgeo"
-    ```
-
-=== "Python"
-
-    ```python
-    from hikerapi import Client
-
-    cl = Client(token="YOUR_TOKEN")
-    result = cl.fbsearch_places_v1(query="natgeo")
-    ```
-
-=== "Python (requests)"
-
-    ```python
-    import requests
-
-    response = requests.get(
-        "https://api.hikerapi.com/v1/fbsearch/places",
-        headers={"x-access-key": "YOUR_TOKEN"},
-        params={"query": "natgeo"},
-    )
-    print(response.json())
-    ```
-
-=== "JavaScript"
-
-    ```javascript
-    const response = await fetch(
-      "https://api.hikerapi.com/v1/fbsearch/places?query=natgeo",
-      { headers: { "x-access-key": "YOUR_TOKEN" } }
-    );
-    const data = await response.json();
-    ```
-
-<details>
-<summary>Example response</summary>
-
-```json
-[
-  {
-    "pk": 252923412072688,
-    "name": "NatGeo Roof Deck",
-    "phone": "",
-    "website": "",
-    "category": "",
-    "hours": {},
-    "address": "161 6th Ave",
-    "city": "",
-    "zip": null,
-    "lng": -74.004295349121,
-    "lat": 40.725898742676,
-    "external_id": "252923412072688",
-    "external_id_source": "facebook_places"
-  },
-  {
-    "pk": 617882014,
-    "name": "أسرار Nat Geo",
-    "phone": "",
-    "website": "",
-    "category": "",
-    "hours": {},
-    "address": "625 Union St",
-    "city": "",
-    "zip": null,
-    "lng": -73.98444,
-    "lat": 40.67817,
-    "external_id": "219266724863910",
-    "external_id_source": "facebook_places"
-  },
-  {
-    "pk": 103142692753506,
-    "name": "NatGeo Fish",
-    "phone": "",
-    "website": "",
-    "category": "",
-    "hours": {},
-    "address": "8593 Fawn St. Brooklyn",
-    "city": "",
-    "zip": null,
-    "lng": -73.89254,
-    "lat": 40.66595,
-    "external_id": "103142692753506",
-    "external_id_source": "facebook_places"
-  }
-]
-```
-
-</details>
+**Endpoints:** [`/v1/fbsearch/topsearch/hashtags`](#get-v1fbsearchtopsearchhashtags) | [`/v1/search/hashtags`](#get-v1searchhashtags) | [`/v1/search/music`](#get-v1searchmusic) | [`/v1/search/users`](#get-v1searchusers) | [`/v1/share/by/code`](#get-v1sharebycode) | [`/v1/share/by/url`](#get-v1sharebyurl) | [`/v1/share/reel/by/url`](#get-v1sharereelbyurl)
 
 ---
 
@@ -638,6 +532,11 @@ Returns shared content data.
 ## Deprecated endpoints
 
 These endpoints are deprecated — use the recommended alternatives. Retired ones respond with **410 Gone** and are never charged (see [Response Codes](../response-codes.md)); the rest still work but will be removed in a future version.
+
+### ~~GET /v1/fbsearch/places~~
+
+!!! warning
+    Gone: use /v2/location/search (different contract)
 
 ### ~~GET /v1/fbsearch/topsearch~~
 

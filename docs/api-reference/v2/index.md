@@ -8,10 +8,11 @@ All endpoints use `GET` method and require the `x-access-key` header. See [Authe
 
 | Resource | Description | Endpoints |
 |----------|-------------|-----------|
-| [User](user.md) | Profiles, followers, following, streams | 17 |
-| [Media](media.md) | Posts, reels, likes, comments | 11 |
+| [User](user.md) | Profiles, followers, following, streams | 14 |
+| [Media](media.md) | Posts, reels, likes, comments | 9 |
 | [Stories](stories.md) | User stories | 2 |
 | [Highlights](highlights.md) | Story highlights | 1 |
-| [Hashtags](hashtags.md) | Hashtag info and media | 4 |
-| [Search](search.md) | Search users, hashtags, places | 10 |
-| [Track](track.md) | Audio tracks and music | 7 |
+| [Hashtags](hashtags.md) | Hashtag info and media | 1 |
+| [Locations](locations.md) | Place search by text | 1 |
+| [Search](search.md) | Search users, hashtags, reels | 3 |
+| [Track](track.md) | Audio tracks and music | 5 |

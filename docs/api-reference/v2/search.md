@@ -5,7 +5,7 @@ Search across users, hashtags, places, reels.
 !!! info "Authentication & errors"
     All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
 
-**Endpoints:** [`/v2/fbsearch/accounts`](#get-v2fbsearchaccounts) | [`/v2/fbsearch/places`](#get-v2fbsearchplaces) | [`/v2/search/hashtags`](#get-v2searchhashtags) | [`/v2/search/music`](#get-v2searchmusic)
+**Endpoints:** [`/v2/fbsearch/accounts`](#get-v2fbsearchaccounts) | [`/v2/search/hashtags`](#get-v2searchhashtags) | [`/v2/search/music`](#get-v2searchmusic)
 
 ---
 
@@ -16,7 +16,7 @@ Search accounts. Returns a list of matching results.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `query` | string | Yes | Query |
-| `page_token` | string | No | Page Token |
+| `page_token` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
 === "curl"
@@ -165,119 +165,6 @@ Search accounts. Returns a list of matching results.
 
 ---
 
-### GET /v2/fbsearch/places
-
-Search places. Returns a list of matching results.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `query` | string | Yes | Query |
-| `safe_int` | boolean | No | Convert all big integers to strings |
-
-=== "curl"
-
-    ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v2/fbsearch/places?query=natgeo"
-    ```
-
-=== "Python"
-
-    ```python
-    from hikerapi import Client
-
-    cl = Client(token="YOUR_TOKEN")
-    result = cl.fbsearch_places_v2(query="natgeo")
-    ```
-
-=== "Python (requests)"
-
-    ```python
-    import requests
-
-    response = requests.get(
-        "https://api.hikerapi.com/v2/fbsearch/places",
-        headers={"x-access-key": "YOUR_TOKEN"},
-        params={"query": "natgeo"},
-    )
-    print(response.json())
-    ```
-
-=== "JavaScript"
-
-    ```javascript
-    const response = await fetch(
-      "https://api.hikerapi.com/v2/fbsearch/places?query=natgeo",
-      { headers: { "x-access-key": "YOUR_TOKEN" } }
-    );
-    const data = await response.json();
-    ```
-
-<details>
-<summary>Example response</summary>
-
-```json
-{
-  "items": [
-    {
-      "location": {
-        "pk": 617882014,
-        "facebook_places_id": 219266724863910,
-        "external_source": "facebook_places",
-        "name": "أسرار Nat Geo",
-        "address": "625 Union St",
-        "city": "",
-        "has_viewer_saved": false,
-        "short_name": "أسرار Nat Geo",
-        "lng": -73.98444,
-        "lat": 40.67817
-      },
-      "title": "أسرار Nat Geo",
-      "subtitle": "4.9mi · 625 Union St"
-    },
-    {
-      "location": {
-        "pk": 252923412072688,
-        "facebook_places_id": 252923412072688,
-        "external_source": "facebook_places",
-        "name": "NatGeo Roof Deck",
-        "address": "161 6th Ave",
-        "city": "",
-        "has_viewer_saved": false,
-        "short_name": "NatGeo Roof Deck",
-        "lng": -74.004295349121,
-        "lat": 40.725898742676
-      },
-      "title": "NatGeo Roof Deck",
-      "subtitle": "3.5mi · 161 6th Ave"
-    },
-    {
-      "location": {
-        "pk": 103142692753506,
-        "facebook_places_id": 103142692753506,
-        "external_source": "facebook_places",
-        "name": "NatGeo Fish",
-        "address": "8593 Fawn St. Brooklyn",
-        "city": "",
-        "has_viewer_saved": false,
-        "short_name": "NatGeo Fish",
-        "lng": -73.89254,
-        "lat": 40.66595
-      },
-      "title": "NatGeo Fish",
-      "subtitle": "5.7mi · 8593 Fawn St. Brooklyn"
-    }
-  ],
-  "has_more": false,
-  "rank_token": "1775669241043|9177ec54ba4b548e0aaa55e3465283ab4ec8bd6401fa60b349abf4e987a58201",
-  "status": "ok"
-}
-```
-
-</details>
-
----
-
 ### GET /v2/search/hashtags
 
 Search hashtags. Returns a list of matching results.
@@ -285,7 +172,7 @@ Search hashtags. Returns a list of matching results.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `query` | string | Yes | Query |
-| `page_token` | string | No | Page Token |
+| `page_token` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
 === "curl"
@@ -384,7 +271,7 @@ Search music. Returns a list of matching results.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `query` | string | Yes | Query |
-| `next_max_id` | string | No | Next Max Id |
+| `next_max_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
 === "curl"
@@ -611,6 +498,11 @@ Search music. Returns a list of matching results.
 
 These endpoints are deprecated — use the recommended alternatives. Retired ones respond with **410 Gone** and are never charged (see [Response Codes](../response-codes.md)); the rest still work but will be removed in a future version.
 
+### ~~GET /v2/fbsearch/places~~
+
+!!! warning
+    Gone: use /v2/location/search (different contract)
+
 ### ~~GET /v2/fbsearch/reels~~
 
 !!! warning
@@ -629,7 +521,7 @@ These endpoints are deprecated — use the recommended alternatives. Retired one
 ### ~~GET /v2/search/places~~
 
 !!! warning
-    Prefer using /v3/fbsearch/places as this endpoint will be deprecated soon
+    Gone: use /v2/location/search (different contract)
 
 ### ~~GET /v2/search/reels~~
 

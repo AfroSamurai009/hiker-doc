@@ -42,7 +42,8 @@
             "schema": {
               "type": "string",
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "flat",
@@ -195,7 +196,8 @@
                 }
               ],
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -366,7 +368,8 @@
             "schema": {
               "type": "string",
               "title": "Profile Grid Items Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "flat",
@@ -859,7 +862,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -952,7 +955,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -1072,7 +1076,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -1192,7 +1197,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -1278,7 +1283,8 @@
             "schema": {
               "type": "string",
               "title": "Repost Next Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "flat",
@@ -1478,7 +1484,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -1772,7 +1778,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -1908,7 +1914,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -2034,7 +2040,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -2123,7 +2130,8 @@
             "schema": {
               "type": "string",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "sort_by_views",
@@ -2687,7 +2695,8 @@
               "type": "string",
               "default": "",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -2777,7 +2786,8 @@
               "type": "string",
               "default": "",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -2866,7 +2876,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -2937,7 +2948,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -3218,7 +3230,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "count",
@@ -3334,7 +3347,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -3434,7 +3448,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "force",
@@ -3518,7 +3533,8 @@
             "schema": {
               "type": "string",
               "title": "Next Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "flat",
@@ -3605,7 +3621,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -3687,7 +3704,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -3772,7 +3790,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -3864,7 +3883,7 @@
               "description": "Use next_page_id from the previous response",
               "title": "Page Id"
             },
-            "description": "Use next_page_id from the previous response"
+            "description": "Use next_page_id from the previous response. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "count",
@@ -4579,7 +4598,8 @@
               "type": "string",
               "default": "",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -5038,7 +5058,8 @@
               "type": "string",
               "default": "",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "can_support_threading",
@@ -5711,7 +5732,7 @@
           "Post Details"
         ],
         "summary": "Media Likers",
-        "description": "Get likers on a media (paging is unavailable on this endpoint)",
+        "description": "Get likers on a media (paging is unavailable on this endpoint).\n\nThe upstream response omits friendship_status.muting and\nfriendship_status.is_muting_reel.",
         "operationId": "media_likers_gql_media_likers_get",
         "security": [
           {
@@ -5754,8 +5775,6 @@
                       "blocking": false,
                       "is_feed_favorite": false,
                       "following": false,
-                      "is_muting_reel": false,
-                      "muting": false,
                       "outgoing_request": false,
                       "followed_by": false,
                       "incoming_request": false,
@@ -6478,7 +6497,8 @@
               "type": "string",
               "default": "",
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -6589,7 +6609,8 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -6676,7 +6697,8 @@
             "schema": {
               "type": "string",
               "title": "Page Token"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -6887,7 +6909,8 @@
             "schema": {
               "type": "string",
               "title": "Page Token"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -7006,7 +7029,8 @@
             "schema": {
               "type": "string",
               "title": "Next Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -7114,7 +7138,8 @@
             "schema": {
               "type": "string",
               "title": "Page Token"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -7183,173 +7208,6 @@
           {
             "lang": "Python",
             "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.search_hashtags_v2(query=\"love\")\n",
-            "label": "Python"
-          }
-        ],
-        "required": false
-      }
-    },
-    "/v3/fbsearch/places": {
-      "get": {
-        "tags": [
-          "Search"
-        ],
-        "summary": "Fbsearch Places",
-        "description": "Search places",
-        "operationId": "fbsearch_places_v3_fbsearch_places_get",
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Query"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Fbsearch Places V3 Fbsearch Places Get"
-                },
-                "example": {
-                  "items": [
-                    {
-                      "location": {
-                        "...": "..."
-                      },
-                      "title": "Resorts World New York City",
-                      "subtitle": "110-00 Rockaway Blvd"
-                    },
-                    "... (29 more items)"
-                  ],
-                  "has_more": false,
-                  "rank_token": "rank_token_value...",
-                  "status": "ok"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [],
-        "required": false
-      }
-    },
-    "/v1/fbsearch/places": {
-      "get": {
-        "tags": [
-          "Search"
-        ],
-        "summary": "Fbsearch Places",
-        "description": "Search locations",
-        "operationId": "fbsearch_places_v1_fbsearch_places_get",
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Query"
-            }
-          },
-          {
-            "name": "lat",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": 40.74,
-              "title": "Lat"
-            }
-          },
-          {
-            "name": "lng",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": -73.94,
-              "title": "Lng"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Location"
-                  },
-                  "title": "Response Fbsearch Places V1 Fbsearch Places Get"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_places_v1(query=\"Berlin\", lat=None, lng=None)\n",
             "label": "Python"
           }
         ],
@@ -7476,100 +7334,6 @@
           {
             "lang": "Python",
             "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_topsearch_hashtags_v1(query=\"Berlin\")\n",
-            "label": "Python"
-          }
-        ],
-        "required": false
-      }
-    },
-    "/v2/fbsearch/places": {
-      "get": {
-        "tags": [
-          "Search"
-        ],
-        "summary": "Fbsearch Places",
-        "description": "Search places",
-        "operationId": "fbsearch_places_v2_fbsearch_places_get",
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Query"
-            }
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Fbsearch Places V2 Fbsearch Places Get"
-                },
-                "example": {
-                  "items": [
-                    {
-                      "location": {
-                        "...": "..."
-                      },
-                      "title": "New York",
-                      "subtitle": "3.1mi"
-                    },
-                    "... (29 more items)"
-                  ],
-                  "has_more": false,
-                  "rank_token": "rank_token_value...",
-                  "status": "ok"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_places_v2(query=\"rock\")\n",
             "label": "Python"
           }
         ],
@@ -7727,8 +7491,8 @@
         "tags": [
           "Hashtags"
         ],
-        "summary": "Get hashtag medias as the Instagram app shows them (one request required)",
-        "description": "Hashtag media the way the Instagram app shows them: reels and posts\nranked by relevance, not sorted by date, no top/recent tabs. For the newest\nposts use /v2/hashtag/medias/recent while Instagram still serves it. First\npage usually has ~8 items (sometimes 20), next pages ~20. page_id expires\nin 24 hours.",
+        "summary": "Get hashtag medias as the Instagram app shows them",
+        "description": "Hashtag media the way the Instagram app shows them: reels and posts\nranked by relevance, not sorted by date, no top/recent tabs. There is no\nroute for the newest posts: Instagram no longer serves hashtag media by\ndate. First page usually has ~8 items (sometimes 20), next pages ~20.\npage_id expires in 24 hours.\n\nBy default, suspicious first pages (empty or a header/filler unit) trigger\na hashtag existence check. A fresh positive cache entry (5 minutes) skips\nthat lookup at no extra cost. Otherwise the lookup is billed normally:\na successful page can cost reqs=2 instead of 1. Failed-attempt and error\nbilling rules are unchanged; reqs=2 is not charged on every request.\n\nforce=true skips the existence check and its cost. A missing hashtag may\nthen return unrelated media or an empty 200 instead of 404. Empty-page\nand upstream-error retries still apply. A cached positive result may be\nstale for up to 5 minutes after a hashtag becomes unavailable.",
         "operationId": "hashtag_medias_g2_hashtag_medias_get",
         "security": [
           {
@@ -7752,7 +7516,20 @@
             "schema": {
               "type": "string",
               "title": "Page Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Skip hashtag existence check; may return unrelated media or empty 200 for a missing hashtag",
+              "default": false,
+              "title": "Force"
+            },
+            "description": "Skip hashtag existence check; may return unrelated media or empty 200 for a missing hashtag"
           }
         ],
         "responses": {
@@ -7883,7 +7660,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -7972,7 +7749,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -8061,7 +7838,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -8270,7 +8047,8 @@
             "schema": {
               "type": "string",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -8582,7 +8360,8 @@
             "schema": {
               "type": "string",
               "title": "Max Id"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -8766,6 +8545,177 @@
           }
         ],
         "required": false
+      }
+    },
+    "/v2/location/search": {
+      "get": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Search map place suggestions by text",
+        "description": "Return one response of map place suggestions, excluding hashtags.\n\nInstagram may recommend places even when the query has no exact match.\nNo coordinates are supplied unless explicitly provided. Missing location\nfields are not filled. Serving-account saved-place state is excluded.\nhas_more is upstream metadata (null if absent); continuation is not yet\nsupported. This response is not a complete or exhaustive list of places.",
+        "operationId": "location_search_map_v2_location_search_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text to search; suggestions may not match exactly",
+              "title": "Query"
+            },
+            "description": "Text to search; suggestions may not match exactly"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional device latitude; supply with lng",
+              "title": "Lat"
+            },
+            "description": "Optional device latitude; supply with lng"
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional device longitude; supply with lat",
+              "title": "Lng"
+            },
+            "description": "Optional device longitude; supply with lat"
+          },
+          {
+            "name": "map_center_lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional map center latitude; supply with map_center_lng",
+              "title": "Map Center Lat"
+            },
+            "description": "Optional map center latitude; supply with map_center_lng"
+          },
+          {
+            "name": "map_center_lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional map center longitude; supply with map_center_lat",
+              "title": "Map Center Lng"
+            },
+            "description": "Optional map center longitude; supply with map_center_lat"
+          },
+          {
+            "name": "safe_int",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Convert all big integers to strings",
+              "title": "Safe Int"
+            },
+            "description": "Convert all big integers to strings"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Place records only, in Instagram order, with upstream has_more metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Location Search Map V2 Location Search Get"
+                },
+                "example": {
+                  "places": [
+                    {
+                      "location": {
+                        "pk": 42,
+                        "name": "Example Place",
+                        "lat": 51.5,
+                        "lng": -0.1,
+                        "address": "Example Street",
+                        "city": "Example City"
+                      },
+                      "title": "Example Place",
+                      "subtitle": "Example City"
+                    }
+                  ],
+                  "has_more": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v2/story/by/url": {
@@ -10201,7 +10151,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -10748,7 +10699,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -11034,7 +10986,8 @@
             "schema": {
               "type": "string",
               "title": "Page Token"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -11249,7 +11202,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -11343,7 +11296,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -11487,94 +11441,28 @@
         "tags": [
           "Legacy"
         ],
-        "summary": "Prefer using /v3/fbsearch/places as this endpoint will be deprecated soon",
-        "description": "Search places",
+        "summary": "Gone: use /v2/location/search (different contract)",
+        "description": "Retired. Use /v2/location/search (place suggestions; different contract).",
         "operationId": "search_places_v2_search_places_get",
-        "deprecated": true,
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Query"
-            }
-          },
-          {
-            "name": "safe_int",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Convert all big integers to strings",
-              "title": "Safe Int"
-            },
-            "description": "Convert all big integers to strings"
-          }
-        ],
         "responses": {
-          "200": {
+          "410": {
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Search Places V2 Search Places Get"
-                },
-                "example": {
-                  "items": [
-                    {
-                      "location": {
-                        "...": "..."
-                      },
-                      "title": "New York",
-                      "subtitle": "3.1mi"
-                    },
-                    "... (29 more items)"
-                  ],
-                  "has_more": false,
-                  "rank_token": "rank_token_value...",
-                  "status": "ok"
-                }
+                "schema": {}
               }
             }
           },
           "404": {
             "description": "Not found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
         },
-        "x-codeSamples": [
+        "deprecated": true,
+        "security": [
           {
-            "lang": "Python",
-            "source": "from hikerapi import Client\n\ncl = Client(<ACCESS_KEY>)\nres = await cl.fbsearch_places_v2(query=\"rock\")\n",
-            "label": "Python"
+            "APIKeyHeader": []
           }
-        ],
-        "required": false
+        ]
       }
     },
     "/v2/fbsearch/topsearch": {
@@ -11648,6 +11536,35 @@
         "required": false
       }
     },
+    "/v3/fbsearch/places": {
+      "get": {
+        "tags": [
+          "Legacy"
+        ],
+        "summary": "Gone: use /v2/location/search (different contract)",
+        "description": "Retired. Use /v2/location/search (place suggestions; different contract).",
+        "operationId": "fbsearch_places_v3_fbsearch_places_get",
+        "responses": {
+          "410": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
     "/v1/fbsearch/topsearch": {
       "get": {
         "tags": [
@@ -11711,6 +11628,35 @@
           }
         ],
         "required": false
+      }
+    },
+    "/v1/fbsearch/places": {
+      "get": {
+        "tags": [
+          "Legacy"
+        ],
+        "summary": "Gone: use /v2/location/search (different contract)",
+        "description": "Retired. Use /v2/location/search (place suggestions; different contract).",
+        "operationId": "fbsearch_places_v1_fbsearch_places_get",
+        "responses": {
+          "410": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
       }
     },
     "/v1/user/web_profile_info": {
@@ -11868,7 +11814,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -11971,7 +11918,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -13686,7 +13634,8 @@
                 }
               ],
               "title": "End Cursor"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -13743,6 +13692,35 @@
           }
         ],
         "required": false
+      }
+    },
+    "/v2/fbsearch/places": {
+      "get": {
+        "tags": [
+          "Legacy"
+        ],
+        "summary": "Gone: use /v2/location/search (different contract)",
+        "description": "Retired. Use /v2/location/search (place suggestions; different contract).",
+        "operationId": "fbsearch_places_v2_fbsearch_places_get",
+        "responses": {
+          "410": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
       }
     },
     "/v2/media/by/code": {
@@ -14100,7 +14078,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -14193,7 +14171,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {

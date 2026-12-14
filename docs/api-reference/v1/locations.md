@@ -460,7 +460,7 @@ Get location chunk of recent medias. Returns a list of Media objects.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `location_pk` | integer | Yes | Location Pk |
-| `max_id` | string | No | Max Id |
+| `max_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 
@@ -1205,7 +1205,7 @@ Get location chunk of top medias. Returns a list of Media objects.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `location_pk` | integer | Yes | Location Pk |
-| `max_id` | string | No | Max Id |
+| `max_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
 
 === "curl"
 

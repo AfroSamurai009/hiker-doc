@@ -116,7 +116,8 @@
             "schema": {
               "type": "string",
               "title": "Page Token"
-            }
+            },
+            "description": "The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           }
         ],
         "responses": {
@@ -168,65 +169,6 @@
         "required": false
       }
     },
-    "/v3/fbsearch/places": {
-      "get": {
-        "summary": "Fbsearch Places",
-        "description": "Search places. Returns a list of matching results.",
-        "operationId": "fbsearch_places_v3_fbsearch_places_get",
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Query"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Fbsearch Places V3 Fbsearch Places Get"
-                },
-                "example": {
-                  "items": [
-                    {
-                      "location": {
-                        "...": "..."
-                      },
-                      "title": "Resorts World New York City",
-                      "subtitle": "110-00 Rockaway Blvd"
-                    },
-                    "... (29 more items)"
-                  ],
-                  "has_more": false,
-                  "rank_token": "rank_token_value...",
-                  "status": "ok"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [],
-        "required": false
-      }
-    },
     "/v2/track/by/id": {
       "get": {
         "summary": "Track By Id",
@@ -252,7 +194,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -330,7 +272,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -408,7 +350,7 @@
               "default": "",
               "title": "Page Id"
             },
-            "description": "Use value of field `next_page_id` from response for getting next page"
+            "description": "Use value of field `next_page_id` from response for getting next page. The cursor is short-lived: request the next page right away, otherwise duplicates are possible."
           },
           {
             "name": "safe_int",
@@ -563,6 +505,14 @@
             }
           }
         }
+      }
+    },
+    "/v3/fbsearch/places": {
+      "get": {
+        "summary": "Gone: use /v2/location/search (different contract)",
+        "description": "Retired. Use /v2/location/search (place suggestions; different contract). Returns a list of matching results.",
+        "operationId": "fbsearch_places_v3_fbsearch_places_get",
+        "deprecated": true
       }
     }
   },
