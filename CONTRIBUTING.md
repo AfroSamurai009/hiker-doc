@@ -11,7 +11,14 @@ uv pip install mkdocs-material neoteroi-mkdocs
 
 # Build (check for errors)
 .venv/bin/mkdocs build --strict
+
+# Check canonical links and sitemap (run after touching site_url or RTD domains)
+uvx --with mkdocs-material python scripts/check_canonical.py
 ```
+
+`site_url` in `mkdocs.yml` comes from `READTHEDOCS_CANONICAL_URL`, which Read the Docs
+sets on every build. Locally it falls back to `https://hiker-doc.readthedocs.io/en/latest/`,
+so the dev server serves the site under `/en/latest/` (the same path as on RTD).
 
 ## Updating API endpoints (OpenAPI spec changed)
 

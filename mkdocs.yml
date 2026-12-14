@@ -1,5 +1,10 @@
 site_name: HikerAPI Documentation
-site_url: https://hikerapi.readthedocs.io/
+# Canonical base URL: <link rel="canonical"> and sitemap.xml are built from it.
+# Read the Docs passes READTHEDOCS_CANONICAL_URL to every build, and it follows
+# the project's canonical domain (a custom domain once one is set, otherwise
+# hiker-doc.readthedocs.io). The literal is only the fallback for local builds.
+# Do not hardcode another host here: scripts/check_canonical.py guards this.
+site_url: !ENV [READTHEDOCS_CANONICAL_URL, "https://hiker-doc.readthedocs.io/en/latest/"]
 site_description: Instagram Data API — profiles, posts, stories, reels, comments, followers, hashtags, locations
 
 theme:
