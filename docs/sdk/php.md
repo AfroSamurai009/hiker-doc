@@ -1,74 +1,68 @@
+---
+title: PHP
+description: Call HikerAPI from PHP with cURL or Guzzle - a first request with error handling and paging through a list.
+---
+
 # PHP
 
-!!! info "SDK coming soon"
-    The official PHP SDK is under development. In the meantime, you can use the REST API directly — see examples below.
+There is no official PHP client. The API is plain HTTPS and JSON, so the cURL extension is enough. [Tell us](../support/contacts.md) if you need an SDK.
 
-    Need it sooner? [Contact us](../support/contacts.md) and we'll prioritize it.
-
-## Using the API with PHP
+## A request { #using-the-api-with-php }
 
 ```php
 <?php
 
-$token = "YOUR_TOKEN";
+function hikerGet(string $path, array $params): array
+{
+    $ch = curl_init("https://api.hikerapi.com" . $path . "?" . http_build_query($params));
+    curl_setopt_array($ch, [
+        CURLOPT_HTTPHEADER => ["x-access-key: " . getenv("HIKERAPI_TOKEN")],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 30,
+    ]);
+    $body = curl_exec($ch);
+    $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
 
-$ch = curl_init();
-curl_setopt_array($ch, [
-    CURLOPT_URL => "https://api.hikerapi.com/v1/user/by/username?username=cristiano",
-    CURLOPT_HTTPHEADER => [
-        "x-access-key: $token",
-        "accept: application/json",
-    ],
-    CURLOPT_RETURNTRANSFER => true,
-]);
+    if ($body === false || $status !== 200) {
+        throw new RuntimeException("$path: HTTP $status");
+    }
+    return json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+}
 
-$response = json_decode(curl_exec($ch), true);
-curl_close($ch);
+$user = hikerGet("/v1/user/by/username", ["username" => "cristiano"]);
 
-echo "Username: " . $response["username"] . "\n";
-echo "Followers: " . $response["follower_count"] . "\n";
+echo "Username: " . $user["username"] . "\n";
+echo "Followers: " . $user["follower_count"] . "\n";
 ```
 
 ## Pagination example
 
+This uses `hikerGet` from the example above and reads at most three pages of a user's posts. Each page is one request.
+
 ```php
 <?php
 
-function getFollowers(string $userId, string $token): array {
-    $allFollowers = [];
-    $endCursor = "";
+function userPosts(string $userId): array
+{
+    $posts = [];
+    $params = ["user_id" => $userId];
 
-    while (true) {
-        $url = "https://api.hikerapi.com/gql/user/followers/chunk?"
-            . http_build_query(["user_id" => $userId, "end_cursor" => $endCursor]);
+    for ($i = 0; $i < 3; $i++) {
+        $page = hikerGet("/g2/user/medias", $params);
+        $posts = array_merge($posts, $page["response"]["items"]);
 
-        $ch = curl_init();
-        curl_setopt_array($ch, [
-            CURLOPT_URL => $url,
-            CURLOPT_HTTPHEADER => [
-                "x-access-key: $token",
-                "accept: application/json",
-            ],
-            CURLOPT_RETURNTRANSFER => true,
-        ]);
-
-        $result = json_decode(curl_exec($ch), true);
-        curl_close($ch);
-
-        // result[0] = users list, result[1] = end_cursor
-        $allFollowers = array_merge($allFollowers, $result[0]);
-
-        if (empty($result[1])) {
+        if (empty($page["next_page_id"])) {
             break;
         }
-        $endCursor = $result[1];
+        $params["next_page_id"] = $page["next_page_id"];
     }
 
-    return $allFollowers;
+    return $posts;
 }
 
-$followers = getFollowers("173560420", "YOUR_TOKEN");
-echo "Got " . count($followers) . " followers\n";
+$posts = userPosts("173560420");
+echo "Got " . count($posts) . " posts\n";
 ```
 
 ## Using Guzzle
@@ -80,10 +74,8 @@ use GuzzleHttp\Client;
 
 $client = new Client([
     "base_uri" => "https://api.hikerapi.com",
-    "headers" => [
-        "x-access-key" => "YOUR_TOKEN",
-        "accept" => "application/json",
-    ],
+    "headers" => ["x-access-key" => getenv("HIKERAPI_TOKEN")],
+    "timeout" => 30,
 ]);
 
 $response = $client->get("/v1/user/by/username", [
@@ -94,4 +86,6 @@ $user = json_decode($response->getBody(), true);
 echo $user["follower_count"];
 ```
 
-See [API Reference](../api-reference/v1/index.md) for all endpoints.
+Guzzle throws an exception on a `4xx` or `5xx` answer by default.
+
+See [API reference](../api-reference/index.md) for all endpoints and [Pagination](../guides/pagination.md) for the cursor of each one.

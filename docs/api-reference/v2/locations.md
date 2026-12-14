@@ -1,17 +1,21 @@
-# Location Endpoints
-
-Search map places by text.
-
-!!! info "Authentication & errors"
-    All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
-
-**Endpoints:** [`/v2/location/search`](#get-v2locationsearch)
-
+---
+title: "Locations endpoints (REST v2)"
+description: "Search map places by text, optionally near a point."
 ---
 
-### GET /v2/location/search
+# Locations endpoints (REST v2)
 
-Return one response of map place suggestions, excluding hashtags.
+Search map places by text, optionally near a point.
+
+Every endpoint is a `GET` request with your key in the `x-access-key` header ([Authentication](../../getting-started/authentication.md)) and answers with JSON. Errors are listed in [Response codes](../response-codes.md).
+
+| Endpoint | What it does |
+|----------|--------------|
+| [`/v2/location/search`](#get-v2locationsearch) | Search places by name |
+
+## <span class="http-method">GET</span> `/v2/location/search` { #get-v2locationsearch .endpoint data-toc-label="/v2/location/search" }
+
+Search places by name.
 
 Instagram may recommend places even when the query has no exact match.
 No coordinates are supplied unless explicitly provided. Missing location
@@ -28,6 +32,8 @@ supported. This response is not a complete or exhaustive list of places.
 | `map_center_lng` | number | No | Optional map center longitude; supply with map_center_lat |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
+**Returns** a JSON object as Instagram returns it. It has no fixed schema, see the example.
+
 === "curl"
 
     ```bash
@@ -35,7 +41,7 @@ supported. This response is not a complete or exhaustive list of places.
       "https://api.hikerapi.com/v2/location/search?query=Louvre"
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -44,7 +50,9 @@ supported. This response is not a complete or exhaustive list of places.
         "https://api.hikerapi.com/v2/location/search",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"query": "Louvre"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -55,10 +63,13 @@ supported. This response is not a complete or exhaustive list of places.
       "https://api.hikerapi.com/v2/location/search?query=Louvre",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Location/location_search_map_v2_location_search_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -118,4 +129,4 @@ supported. This response is not a complete or exhaustive list of places.
 
 ---
 
-**Ready to integrate?** First 100 requests free — [Get your API key →](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v2-locations){ target=_blank }
+New to HikerAPI? [Get an API key](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v2-locations){ target=_blank } with 100 free requests.

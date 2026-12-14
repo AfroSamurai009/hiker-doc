@@ -1,84 +1,102 @@
+---
+title: Go
+description: Call HikerAPI from Go with the standard library - a first request with error handling and typed decoding, and paging through a list.
+---
+
 # Go
 
-!!! info "SDK coming soon"
-    The official Go SDK is under development. In the meantime, you can use the REST API directly — see examples below.
+There is no official Go client. The API is plain HTTPS and JSON, so the standard library is enough. [Tell us](../support/contacts.md) if you need an SDK.
 
-    Need it sooner? [Contact us](../support/contacts.md) and we'll prioritize it.
-
-## Using the API with Go
+## A request { #using-the-api-with-go }
 
 ```go
 package main
 
 import (
-    "encoding/json"
-    "fmt"
-    "io"
-    "net/http"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/url"
+	"os"
+	"time"
 )
 
+const api = "https://api.hikerapi.com"
+
+var client = &http.Client{Timeout: 30 * time.Second}
+
+// get calls an endpoint and decodes the JSON answer into out.
+func get(path string, params url.Values, out any) error {
+	req, err := http.NewRequest("GET", api+path+"?"+params.Encode(), nil)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("x-access-key", os.Getenv("HIKERAPI_TOKEN"))
+
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("%s: HTTP %d", path, resp.StatusCode)
+	}
+	return json.NewDecoder(resp.Body).Decode(out)
+}
+
+type User struct {
+	Pk            int64  `json:"pk"`
+	Username      string `json:"username"`
+	FollowerCount int64  `json:"follower_count"`
+}
+
 func main() {
-    req, _ := http.NewRequest("GET",
-        "https://api.hikerapi.com/v1/user/by/username?username=cristiano", nil)
-    req.Header.Set("x-access-key", "YOUR_TOKEN")
-    req.Header.Set("accept", "application/json")
-
-    resp, err := http.DefaultClient.Do(req)
-    if err != nil {
-        panic(err)
-    }
-    defer resp.Body.Close()
-
-    body, _ := io.ReadAll(resp.Body)
-
-    var user map[string]interface{}
-    json.Unmarshal(body, &user)
-    fmt.Printf("Username: %s, Followers: %v\n",
-        user["username"], user["follower_count"])
+	var user User
+	err := get("/v1/user/by/username", url.Values{"username": {"cristiano"}}, &user)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("%s: pk %d, %d followers\n", user.Username, user.Pk, user.FollowerCount)
 }
 ```
+
+Decode into structs with `int64` fields, as above. A `map[string]interface{}` turns every number into a `float64`, which rounds 19-digit media IDs, see [Instagram IDs](../guides/instagram-ids.md#big-numbers-in-javascript).
 
 ## Pagination example
 
+This uses `get` from the example above and reads at most three pages of a user's posts. Each page is one request.
+
 ```go
-func getFollowers(userID, token string) ([]map[string]interface{}, error) {
-    var allFollowers []map[string]interface{}
-    endCursor := ""
+type Post struct {
+	Code      string `json:"code"`
+	LikeCount int64  `json:"like_count"`
+}
 
-    for {
-        url := fmt.Sprintf(
-            "https://api.hikerapi.com/gql/user/followers/chunk?user_id=%s&end_cursor=%s",
-            userID, endCursor)
+type PostsPage struct {
+	Response struct {
+		Items []Post `json:"items"`
+	} `json:"response"`
+	NextPageID string `json:"next_page_id"`
+}
 
-        req, _ := http.NewRequest("GET", url, nil)
-        req.Header.Set("x-access-key", token)
+func userPosts(userID string) ([]Post, error) {
+	var posts []Post
+	params := url.Values{"user_id": {userID}}
 
-        resp, err := http.DefaultClient.Do(req)
-        if err != nil {
-            return nil, err
-        }
-
-        body, _ := io.ReadAll(resp.Body)
-        resp.Body.Close()
-
-        var result []interface{}
-        json.Unmarshal(body, &result)
-
-        // result[0] = users list, result[1] = end_cursor
-        users := result[0].([]interface{})
-        for _, u := range users {
-            allFollowers = append(allFollowers, u.(map[string]interface{}))
-        }
-
-        cursor, ok := result[1].(string)
-        if !ok || cursor == "" {
-            break
-        }
-        endCursor = cursor
-    }
-
-    return allFollowers, nil
+	for i := 0; i < 3; i++ {
+		var page PostsPage
+		if err := get("/g2/user/medias", params, &page); err != nil {
+			return posts, err
+		}
+		posts = append(posts, page.Response.Items...)
+		if page.NextPageID == "" {
+			break
+		}
+		params.Set("next_page_id", page.NextPageID)
+	}
+	return posts, nil
 }
 ```
 
-See [API Reference](../api-reference/v1/index.md) for all endpoints.
+See [API reference](../api-reference/index.md) for all endpoints and [Pagination](../guides/pagination.md) for the cursor of each one.

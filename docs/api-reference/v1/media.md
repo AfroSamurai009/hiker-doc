@@ -1,266 +1,47 @@
-# Media Endpoints
-
-Get posts, reels, likes, comments, and media details.
-
-!!! info "Authentication & errors"
-    All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
-
-**Endpoints:** [`/v1/media/by/code`](#get-v1mediabycode) | [`/v1/media/by/id`](#get-v1mediabyid) | [`/v1/media/by/url`](#get-v1mediabyurl) | [`/v1/media/code/from/pk`](#get-v1mediacodefrompk) | [`/v1/media/comments/chunk`](#get-v1mediacommentschunk) | [`/v1/media/insight`](#get-v1mediainsight) | [`/v1/media/likers`](#get-v1medialikers) | [`/v1/media/oembed`](#get-v1mediaoembed) | [`/v1/media/pk/from/code`](#get-v1mediapkfromcode) | [`/v1/media/pk/from/url`](#get-v1mediapkfromurl) | [`/v1/media/user`](#get-v1mediauser)
-
+---
+title: "Media endpoints (REST v1)"
+description: "Get a post or reel by ID, shortcode or URL, its likers, comments and author, and convert between media IDs and shortcodes."
 ---
 
-### GET /v1/media/by/code
+# Media endpoints (REST v1)
 
-Get media object. Returns a Media object.
+Get a post or reel by ID, shortcode or URL, its likers, comments and author, and convert between media IDs and shortcodes.
+
+Every endpoint is a `GET` request with your key in the `x-access-key` header ([Authentication](../../getting-started/authentication.md)) and answers with JSON. Errors are listed in [Response codes](../response-codes.md).
+
+| Endpoint | What it does |
+|----------|--------------|
+| [`/v1/media/by/url`](#get-v1mediabyurl) | Post or reel by URL |
+| [`/v1/media/comments/chunk`](#get-v1mediacommentschunk) | Comments of a post, 15 per page |
+| [`/v1/media/by/code`](#get-v1mediabycode) | Post or reel by shortcode |
+| [`/v1/media/likers`](#get-v1medialikers) | Accounts that liked a post |
+| [`/v1/media/insight`](#get-v1mediainsight) | Counters of a post: likes, comments, saves |
+| [`/v1/media/oembed`](#get-v1mediaoembed) | Embed data of a post by URL: author, title, HTML, thumbnail |
+| [`/v1/media/by/id`](#get-v1mediabyid) | Post or reel by media ID |
+| [`/v1/media/code/from/pk`](#get-v1mediacodefrompk) | Convert a media ID to a shortcode |
+| [`/v1/media/pk/from/code`](#get-v1mediapkfromcode) | Convert a shortcode to a media ID |
+| [`/v1/media/pk/from/url`](#get-v1mediapkfromurl) | Convert a post URL to a media ID |
+| [`/v1/media/user`](#get-v1mediauser) | Author of a post |
+
+## <span class="http-method">GET</span> `/v1/media/by/url` { #get-v1mediabyurl .endpoint data-toc-label="/v1/media/by/url" }
+
+Post or reel by URL.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `code` | string | Yes | Code |
+| `url` | string | Yes | URL of the post or reel |
+
+**Returns** a [`Media`](../objects.md#media) object.
 
 === "curl"
 
     ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/media/by/code?code=DRqAYKuAIUx"
+    curl -G -H "x-access-key: YOUR_TOKEN" \
+      --data-urlencode "url=https://www.instagram.com/p/DRqAYKuAIUx/" \
+      "https://api.hikerapi.com/v1/media/by/url"
     ```
 
-=== "Python"
-
-    ```python
-    from hikerapi import Client
-
-    cl = Client(token="YOUR_TOKEN")
-    result = cl.media_by_code_v1(code="DRqAYKuAIUx")
-    ```
-
-=== "Python (requests)"
-
-    ```python
-    import requests
-
-    response = requests.get(
-        "https://api.hikerapi.com/v1/media/by/code",
-        headers={"x-access-key": "YOUR_TOKEN"},
-        params={"code": "DRqAYKuAIUx"},
-    )
-    print(response.json())
-    ```
-
-=== "JavaScript"
-
-    ```javascript
-    const response = await fetch(
-      "https://api.hikerapi.com/v1/media/by/code?code=DRqAYKuAIUx",
-      { headers: { "x-access-key": "YOUR_TOKEN" } }
-    );
-    const data = await response.json();
-    ```
-
-<details>
-<summary>Example response</summary>
-
-```json
-{
-  "pk": "3776832898280228145",
-  "id": "3776832898280228145_787132",
-  "code": "DRqAYKuAIUx",
-  "taken_at": "2025-11-29T22:00:31Z",
-  "taken_at_ts": 1764453631,
-  "media_type": 2,
-  "product_type": "clips",
-  "thumbnail_url": "https://scontent-lax3-1.cdninstagram.com/...",
-  "user": {
-    "pk": "787132",
-    "id": "787132",
-    "username": "natgeo",
-    "full_name": "National Geographic",
-    "profile_pic_url": "https://scontent-lax3-1.cdninstagram.com/...",
-    "is_private": false,
-    "is_verified": true
-  },
-  "comment_count": 485,
-  "comments_disabled": false,
-  "like_count": 135428,
-  "play_count": 2866123,
-  "has_liked": false,
-  "caption_text": "Even the heaviest rain feels peaceful here.\n\n#HostilePlanet is now streaming on @DisneyPlus.",
-  "usertags": [],
-  "sponsor_tags": [],
-  "video_url": "https://scontent-lax3-1.cdninstagram.com/...",
-  "view_count": 0,
-  "video_duration": 22.31399917602539,
-  "title": "",
-  "resources": [],
-  "image_versions": [
-    {
-      "estimated_scans_sizes": [
-        27870,
-        55740,
-        83610
-      ],
-      "height": 1333,
-      "scans_profile": "e35",
-      "url": "https://scontent-lax3-1.cdninstagram.com/...",
-      "width": 750,
-      "is_spatial_image": false
-    }
-  ],
-  "video_versions": [
-    {
-      "bandwidth": 2315752,
-      "height": 1280,
-      "id": "1525428988604088v",
-      "type": 101,
-      "url": "https://scontent-lax3-1.cdninstagram.com/...",
-      "url_expiration_timestamp_us": null,
-      "width": 720,
-      "fallback": null
-    }
-  ],
-  "like_and_view_counts_disabled": false,
-  "coauthor_producers": [],
-  "is_paid_partnership": false
-}
-```
-
-</details>
-
----
-
-### GET /v1/media/by/id
-
-Get media object. Returns a Media object.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `id` | string | Yes | Id |
-
-=== "curl"
-
-    ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/media/by/id?id=3776832898280228145"
-    ```
-
-=== "Python"
-
-    ```python
-    from hikerapi import Client
-
-    cl = Client(token="YOUR_TOKEN")
-    result = cl.media_by_id_v1(id="3776832898280228145")
-    ```
-
-=== "Python (requests)"
-
-    ```python
-    import requests
-
-    response = requests.get(
-        "https://api.hikerapi.com/v1/media/by/id",
-        headers={"x-access-key": "YOUR_TOKEN"},
-        params={"id": "3776832898280228145"},
-    )
-    print(response.json())
-    ```
-
-=== "JavaScript"
-
-    ```javascript
-    const response = await fetch(
-      "https://api.hikerapi.com/v1/media/by/id?id=3776832898280228145",
-      { headers: { "x-access-key": "YOUR_TOKEN" } }
-    );
-    const data = await response.json();
-    ```
-
-<details>
-<summary>Example response</summary>
-
-```json
-{
-  "pk": "3776832898280228145",
-  "id": "3776832898280228145_787132",
-  "code": "DRqAYKuAIUx",
-  "taken_at": "2025-11-29T22:00:31Z",
-  "taken_at_ts": 1764453631,
-  "media_type": 2,
-  "product_type": "clips",
-  "thumbnail_url": "https://scontent-sjc3-1.cdninstagram.com/...",
-  "user": {
-    "pk": "787132",
-    "id": "787132",
-    "username": "natgeo",
-    "full_name": "National Geographic",
-    "profile_pic_url": "https://scontent-sjc6-1.cdninstagram.com/...",
-    "is_private": false,
-    "is_verified": true
-  },
-  "comment_count": 485,
-  "comments_disabled": false,
-  "like_count": 135428,
-  "play_count": 2866123,
-  "has_liked": false,
-  "caption_text": "Even the heaviest rain feels peaceful here.\n\n#HostilePlanet is now streaming on @DisneyPlus.",
-  "usertags": [],
-  "sponsor_tags": [],
-  "video_url": "https://scontent-sjc3-1.cdninstagram.com/...",
-  "view_count": 0,
-  "video_duration": 22.31399917602539,
-  "title": "",
-  "resources": [],
-  "image_versions": [
-    {
-      "estimated_scans_sizes": [
-        27870,
-        55740,
-        83610
-      ],
-      "height": 1333,
-      "scans_profile": "e35",
-      "url": "https://scontent-sjc3-1.cdninstagram.com/...",
-      "width": 750,
-      "is_spatial_image": false
-    }
-  ],
-  "video_versions": [
-    {
-      "bandwidth": 2315752,
-      "height": 1280,
-      "id": "1525428988604088v",
-      "type": 101,
-      "url": "https://scontent-sjc3-1.cdninstagram.com/...",
-      "url_expiration_timestamp_us": null,
-      "width": 720,
-      "fallback": null
-    }
-  ],
-  "like_and_view_counts_disabled": false,
-  "coauthor_producers": [],
-  "is_paid_partnership": false
-}
-```
-
-</details>
-
----
-
-### GET /v1/media/by/url
-
-Get media object. Returns a Media object.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `url` | string | Yes | Url |
-
-=== "curl"
-
-    ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/media/by/url?url=https://www.instagram.com/p/DRqAYKuAIUx/"
-    ```
-
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -269,7 +50,7 @@ Get media object. Returns a Media object.
     result = cl.media_by_url_v1(url="https://www.instagram.com/p/DRqAYKuAIUx/")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -278,21 +59,27 @@ Get media object. Returns a Media object.
         "https://api.hikerapi.com/v1/media/by/url",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"url": "https://www.instagram.com/p/DRqAYKuAIUx/"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
 === "JavaScript"
 
     ```javascript
+    const query = new URLSearchParams({ url: "https://www.instagram.com/p/DRqAYKuAIUx/" });
     const response = await fetch(
-      "https://api.hikerapi.com/v1/media/by/url?url=https://www.instagram.com/p/DRqAYKuAIUx/",
+      `https://api.hikerapi.com/v1/media/by/url?${query}`,
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/media_by_url_v1_media_by_url_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -361,105 +148,49 @@ Get media object. Returns a Media object.
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/media/comments/chunk` { #get-v1mediacommentschunk .endpoint data-toc-label="/v1/media/comments/chunk" }
 
-### GET /v1/media/code/from/pk
+Comments of a post, 15 per page.
 
-Get media code from pk
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `pk` | string | Yes | Pk |
-
-=== "curl"
-
-    ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/media/code/from/pk?pk=3776832898280228145"
-    ```
-
-=== "Python"
-
-    ```python
-    from hikerapi import Client
-
-    cl = Client(token="YOUR_TOKEN")
-    result = cl.media_code_from_pk_v1(pk="3776832898280228145")
-    ```
-
-=== "Python (requests)"
-
-    ```python
-    import requests
-
-    response = requests.get(
-        "https://api.hikerapi.com/v1/media/code/from/pk",
-        headers={"x-access-key": "YOUR_TOKEN"},
-        params={"pk": "3776832898280228145"},
-    )
-    print(response.json())
-    ```
-
-=== "JavaScript"
-
-    ```javascript
-    const response = await fetch(
-      "https://api.hikerapi.com/v1/media/code/from/pk?pk=3776832898280228145",
-      { headers: { "x-access-key": "YOUR_TOKEN" } }
-    );
-    const data = await response.json();
-    ```
-
-<details>
-<summary>Example response</summary>
-
-```json
-"DRqAYKuAIUx"
-```
-
-</details>
-
----
-
-### GET /v1/media/comments/chunk
-
-Get comments on a media.
-
-For new paginated comment integrations, prefer `/v2/media/comments`.
+For new paginated comment integrations, prefer [`/v2/media/comments`](../v2/media.md#get-v2mediacomments).
 Read comments from `response.comments`, then pass the returned
 `next_page_id` as `page_id` in the next request.
 
 Migration requires adapting the response format: this v1 endpoint returns
 `[comments, next_min_id, next_max_id]`, while v2 returns an object with
 `response` and `next_page_id`. Start a new pagination chain on v2; do not
-reuse a v1 cursor. This v1 endpoint remains available. Returns a list of Comment objects.
+reuse a v1 cursor. This v1 endpoint remains available.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `id` | string | Yes | Id |
-| `min_id` | string | No | Min Id |
+| `id` | string | Yes | Media ID (`pk`), for example `3776832898280228145` |
+| `min_id` | string | No | Cursor from the previous answer. Leave it out for the first page |
 | `max_id` | string | No | The cursor is short-lived: request the next page right away, otherwise duplicates are possible. |
-| `can_support_threading` | boolean | No | Can Support Threading |
+| `can_support_threading` | boolean | No | Instagram's comment threading flag, passed on as is. Usually left out |
+
+**Pagination:** the cursor of the next page is the second item of the response array. Pass it as `min_id`. An empty value means it was the last page.
+
+**Returns** a JSON array. Its items have no fixed schema, see the example.
 
 === "curl"
 
     ```bash
     curl -H "x-access-key: YOUR_TOKEN" \
       "https://api.hikerapi.com/v1/media/comments/chunk?id=3776832898280228145"
-    # Next page: add &max_id=... from previous response
+    # Next page: add min_id=... from the previous response
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
 
     cl = Client(token="YOUR_TOKEN")
     result = cl.media_comments_chunk_v1(id="3776832898280228145")
-    # Next page: cl.media_comments_chunk_v1(id="3776832898280228145", max_id="...")
+    # Next page: cl.media_comments_chunk_v1(id="3776832898280228145", min_id="...")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -468,8 +199,10 @@ reuse a v1 cursor. This v1 endpoint remains available. Returns a list of Comment
         "https://api.hikerapi.com/v1/media/comments/chunk",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"id": "3776832898280228145"},
+        timeout=30,
     )
-    # Next page: add "max_id": "..." to params
+    # Next page: add "min_id": "..." to params
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -480,11 +213,14 @@ reuse a v1 cursor. This v1 endpoint remains available. Returns a list of Comment
       "https://api.hikerapi.com/v1/media/comments/chunk?id=3776832898280228145",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
-    // Next page: add &max_id=... to URL
+    // Next page: add min_id=... to the query
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/media_comments_chunk_v1_media_comments_chunk_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -555,42 +291,44 @@ reuse a v1 cursor. This v1 endpoint remains available. Returns a list of Comment
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/media/by/code` { #get-v1mediabycode .endpoint data-toc-label="/v1/media/by/code" }
 
-### GET /v1/media/insight
-
-Get media insight
+Post or reel by shortcode.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `media_id` | string | Yes | Media Id |
+| `code` | string | Yes | Shortcode: the part of a post URL after `/p/` or `/reel/` |
+
+**Returns** a [`Media`](../objects.md#media) object.
 
 === "curl"
 
     ```bash
     curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/media/insight?media_id=3776832898280228145"
+      "https://api.hikerapi.com/v1/media/by/code?code=DRqAYKuAIUx"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
 
     cl = Client(token="YOUR_TOKEN")
-    result = cl.media_insight_v1(media_id="3776832898280228145")
+    result = cl.media_by_code_v1(code="DRqAYKuAIUx")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
 
     response = requests.get(
-        "https://api.hikerapi.com/v1/media/insight",
+        "https://api.hikerapi.com/v1/media/by/code",
         headers={"x-access-key": "YOUR_TOKEN"},
-        params={"media_id": "3776832898280228145"},
+        params={"code": "DRqAYKuAIUx"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -598,58 +336,93 @@ Get media insight
 
     ```javascript
     const response = await fetch(
-      "https://api.hikerapi.com/v1/media/insight?media_id=3776832898280228145",
+      "https://api.hikerapi.com/v1/media/by/code?code=DRqAYKuAIUx",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/media_by_code_v1_media_by_code_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
 {
-  "id": "18065011277571522",
-  "creation_time": 1764453631,
-  "has_product_tags": false,
-  "instagram_media_id": "3776832898280228145",
-  "instagram_media_owner_id": "787132",
-  "instagram_actor": {
-    "instagram_actor_id": "503011999733264",
-    "id": "17841400573960012"
-  },
-  "inline_insights_node": null,
-  "display_url": "https://scontent-dfw5-2.cdninstagram.com/...",
-  "instagram_media_type": "VIDEO",
-  "image": {
-    "height": 640,
-    "width": 360
+  "pk": "3776832898280228145",
+  "id": "3776832898280228145_787132",
+  "code": "DRqAYKuAIUx",
+  "taken_at": "2025-11-29T22:00:31Z",
+  "taken_at_ts": 1764453631,
+  "media_type": 2,
+  "product_type": "clips",
+  "thumbnail_url": "https://scontent-lax3-1.cdninstagram.com/...",
+  "user": {
+    "pk": "787132",
+    "id": "787132",
+    "username": "natgeo",
+    "full_name": "National Geographic",
+    "profile_pic_url": "https://scontent-lax3-1.cdninstagram.com/...",
+    "is_private": false,
+    "is_verified": true
   },
   "comment_count": 485,
+  "comments_disabled": false,
   "like_count": 135428,
-  "save_count": null,
-  "ad_media": null,
-  "organic_instagram_media_id": "3776832898280228145",
-  "shopping_outbound_click_count": null,
-  "shopping_product_click_count": null,
-  "shopping_product_insights": {
-    "shopping_product_by_tag_click_count": [],
-    "shopping_product_by_tag_outbound_click_count": []
-  }
+  "play_count": 2866123,
+  "has_liked": false,
+  "caption_text": "Even the heaviest rain feels peaceful here.\n\n#HostilePlanet is now streaming on @DisneyPlus.",
+  "usertags": [],
+  "sponsor_tags": [],
+  "video_url": "https://scontent-lax3-1.cdninstagram.com/...",
+  "view_count": 0,
+  "video_duration": 22.31399917602539,
+  "title": "",
+  "resources": [],
+  "image_versions": [
+    {
+      "estimated_scans_sizes": [
+        27870,
+        55740,
+        83610
+      ],
+      "height": 1333,
+      "scans_profile": "e35",
+      "url": "https://scontent-lax3-1.cdninstagram.com/...",
+      "width": 750,
+      "is_spatial_image": false
+    }
+  ],
+  "video_versions": [
+    {
+      "bandwidth": 2315752,
+      "height": 1280,
+      "id": "1525428988604088v",
+      "type": 101,
+      "url": "https://scontent-lax3-1.cdninstagram.com/...",
+      "url_expiration_timestamp_us": null,
+      "width": 720,
+      "fallback": null
+    }
+  ],
+  "like_and_view_counts_disabled": false,
+  "coauthor_producers": [],
+  "is_paid_partnership": false
 }
 ```
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/media/likers` { #get-v1medialikers .endpoint data-toc-label="/v1/media/likers" }
 
-### GET /v1/media/likers
-
-Get user's likers. Returns a list of User objects.
+Accounts that liked a post.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `id` | string | Yes | Id |
+| `id` | string | Yes | Media ID (`pk`), for example `3776832898280228145` |
+
+**Returns** an array of [`UserShort`](../objects.md#usershort) objects.
 
 === "curl"
 
@@ -658,7 +431,7 @@ Get user's likers. Returns a list of User objects.
       "https://api.hikerapi.com/v1/media/likers?id=3776832898280228145"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -667,7 +440,7 @@ Get user's likers. Returns a list of User objects.
     result = cl.media_likers_v1(id="3776832898280228145")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -676,7 +449,9 @@ Get user's likers. Returns a list of User objects.
         "https://api.hikerapi.com/v1/media/likers",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"id": "3776832898280228145"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -687,10 +462,13 @@ Get user's likers. Returns a list of User objects.
       "https://api.hikerapi.com/v1/media/likers?id=3776832898280228145",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/media_likers_v1_media_likers_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -727,24 +505,114 @@ Get user's likers. Returns a list of User objects.
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/media/insight` { #get-v1mediainsight .endpoint data-toc-label="/v1/media/insight" }
 
-### GET /v1/media/oembed
-
-Return info about media and user from post URL
+Counters of a post: likes, comments, saves.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `url` | string | Yes | Url |
+| `media_id` | string | Yes | Media ID (`pk`), for example `3776832898280228145` |
 
 === "curl"
 
     ```bash
     curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/media/oembed?url=https://www.instagram.com/p/DRqAYKuAIUx/"
+      "https://api.hikerapi.com/v1/media/insight?media_id=3776832898280228145"
     ```
 
-=== "Python"
+=== "Python SDK"
+
+    ```python
+    from hikerapi import Client
+
+    cl = Client(token="YOUR_TOKEN")
+    result = cl.media_insight_v1(media_id="3776832898280228145")
+    ```
+
+=== "Python requests"
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://api.hikerapi.com/v1/media/insight",
+        headers={"x-access-key": "YOUR_TOKEN"},
+        params={"media_id": "3776832898280228145"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+    const response = await fetch(
+      "https://api.hikerapi.com/v1/media/insight?media_id=3776832898280228145",
+      { headers: { "x-access-key": "YOUR_TOKEN" } }
+    );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    ```
+
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/insights_media_v1_media_insight_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
+<summary>Example response</summary>
+
+```json
+{
+  "id": "18065011277571522",
+  "creation_time": 1764453631,
+  "has_product_tags": false,
+  "instagram_media_id": "3776832898280228145",
+  "instagram_media_owner_id": "787132",
+  "instagram_actor": {
+    "instagram_actor_id": "503011999733264",
+    "id": "17841400573960012"
+  },
+  "inline_insights_node": null,
+  "display_url": "https://scontent-dfw5-2.cdninstagram.com/...",
+  "instagram_media_type": "VIDEO",
+  "image": {
+    "height": 640,
+    "width": 360
+  },
+  "comment_count": 485,
+  "like_count": 135428,
+  "save_count": null,
+  "ad_media": null,
+  "organic_instagram_media_id": "3776832898280228145",
+  "shopping_outbound_click_count": null,
+  "shopping_product_click_count": null,
+  "shopping_product_insights": {
+    "shopping_product_by_tag_click_count": [],
+    "shopping_product_by_tag_outbound_click_count": []
+  }
+}
+```
+
+</details>
+
+## <span class="http-method">GET</span> `/v1/media/oembed` { #get-v1mediaoembed .endpoint data-toc-label="/v1/media/oembed" }
+
+Embed data of a post by URL: author, title, HTML, thumbnail.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `url` | string | Yes | URL of the post or reel |
+
+**Returns** a [`MediaOembed`](../objects.md#mediaoembed) object.
+
+=== "curl"
+
+    ```bash
+    curl -G -H "x-access-key: YOUR_TOKEN" \
+      --data-urlencode "url=https://www.instagram.com/p/DRqAYKuAIUx/" \
+      "https://api.hikerapi.com/v1/media/oembed"
+    ```
+
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -753,7 +621,7 @@ Return info about media and user from post URL
     result = cl.media_oembed_v1(url="https://www.instagram.com/p/DRqAYKuAIUx/")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -762,21 +630,27 @@ Return info about media and user from post URL
         "https://api.hikerapi.com/v1/media/oembed",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"url": "https://www.instagram.com/p/DRqAYKuAIUx/"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
 === "JavaScript"
 
     ```javascript
+    const query = new URLSearchParams({ url: "https://www.instagram.com/p/DRqAYKuAIUx/" });
     const response = await fetch(
-      "https://api.hikerapi.com/v1/media/oembed?url=https://www.instagram.com/p/DRqAYKuAIUx/",
+      `https://api.hikerapi.com/v1/media/oembed?${query}`,
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/media_oembed_v1_media_oembed_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -801,15 +675,201 @@ Return info about media and user from post URL
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/media/by/id` { #get-v1mediabyid .endpoint data-toc-label="/v1/media/by/id" }
 
-### GET /v1/media/pk/from/code
-
-Get media pk from code
+Post or reel by media ID.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `code` | string | Yes | Code |
+| `id` | string | Yes | Media ID (`pk`), for example `3776832898280228145` |
+
+**Returns** a [`Media`](../objects.md#media) object.
+
+=== "curl"
+
+    ```bash
+    curl -H "x-access-key: YOUR_TOKEN" \
+      "https://api.hikerapi.com/v1/media/by/id?id=3776832898280228145"
+    ```
+
+=== "Python SDK"
+
+    ```python
+    from hikerapi import Client
+
+    cl = Client(token="YOUR_TOKEN")
+    result = cl.media_by_id_v1(id="3776832898280228145")
+    ```
+
+=== "Python requests"
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://api.hikerapi.com/v1/media/by/id",
+        headers={"x-access-key": "YOUR_TOKEN"},
+        params={"id": "3776832898280228145"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+    const response = await fetch(
+      "https://api.hikerapi.com/v1/media/by/id?id=3776832898280228145",
+      { headers: { "x-access-key": "YOUR_TOKEN" } }
+    );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    ```
+
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/media_by_id_v1_media_by_id_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
+<summary>Example response</summary>
+
+```json
+{
+  "pk": "3776832898280228145",
+  "id": "3776832898280228145_787132",
+  "code": "DRqAYKuAIUx",
+  "taken_at": "2025-11-29T22:00:31Z",
+  "taken_at_ts": 1764453631,
+  "media_type": 2,
+  "product_type": "clips",
+  "thumbnail_url": "https://scontent-sjc3-1.cdninstagram.com/...",
+  "user": {
+    "pk": "787132",
+    "id": "787132",
+    "username": "natgeo",
+    "full_name": "National Geographic",
+    "profile_pic_url": "https://scontent-sjc6-1.cdninstagram.com/...",
+    "is_private": false,
+    "is_verified": true
+  },
+  "comment_count": 485,
+  "comments_disabled": false,
+  "like_count": 135428,
+  "play_count": 2866123,
+  "has_liked": false,
+  "caption_text": "Even the heaviest rain feels peaceful here.\n\n#HostilePlanet is now streaming on @DisneyPlus.",
+  "usertags": [],
+  "sponsor_tags": [],
+  "video_url": "https://scontent-sjc3-1.cdninstagram.com/...",
+  "view_count": 0,
+  "video_duration": 22.31399917602539,
+  "title": "",
+  "resources": [],
+  "image_versions": [
+    {
+      "estimated_scans_sizes": [
+        27870,
+        55740,
+        83610
+      ],
+      "height": 1333,
+      "scans_profile": "e35",
+      "url": "https://scontent-sjc3-1.cdninstagram.com/...",
+      "width": 750,
+      "is_spatial_image": false
+    }
+  ],
+  "video_versions": [
+    {
+      "bandwidth": 2315752,
+      "height": 1280,
+      "id": "1525428988604088v",
+      "type": 101,
+      "url": "https://scontent-sjc3-1.cdninstagram.com/...",
+      "url_expiration_timestamp_us": null,
+      "width": 720,
+      "fallback": null
+    }
+  ],
+  "like_and_view_counts_disabled": false,
+  "coauthor_producers": [],
+  "is_paid_partnership": false
+}
+```
+
+</details>
+
+## <span class="http-method">GET</span> `/v1/media/code/from/pk` { #get-v1mediacodefrompk .endpoint data-toc-label="/v1/media/code/from/pk" }
+
+Convert a media ID to a shortcode.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `pk` | string | Yes | Media ID (`pk`), for example `3776832898280228145` |
+
+**Returns** a string.
+
+=== "curl"
+
+    ```bash
+    curl -H "x-access-key: YOUR_TOKEN" \
+      "https://api.hikerapi.com/v1/media/code/from/pk?pk=3776832898280228145"
+    ```
+
+=== "Python SDK"
+
+    ```python
+    from hikerapi import Client
+
+    cl = Client(token="YOUR_TOKEN")
+    result = cl.media_code_from_pk_v1(pk="3776832898280228145")
+    ```
+
+=== "Python requests"
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://api.hikerapi.com/v1/media/code/from/pk",
+        headers={"x-access-key": "YOUR_TOKEN"},
+        params={"pk": "3776832898280228145"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+    const response = await fetch(
+      "https://api.hikerapi.com/v1/media/code/from/pk?pk=3776832898280228145",
+      { headers: { "x-access-key": "YOUR_TOKEN" } }
+    );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    ```
+
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/media_code_from_pk_v1_media_code_from_pk_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
+<summary>Example response</summary>
+
+```json
+"DRqAYKuAIUx"
+```
+
+</details>
+
+## <span class="http-method">GET</span> `/v1/media/pk/from/code` { #get-v1mediapkfromcode .endpoint data-toc-label="/v1/media/pk/from/code" }
+
+Convert a shortcode to a media ID.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `code` | string | Yes | Shortcode: the part of a post URL after `/p/` or `/reel/` |
+
+**Returns** a string.
 
 === "curl"
 
@@ -818,7 +878,7 @@ Get media pk from code
       "https://api.hikerapi.com/v1/media/pk/from/code?code=DRqAYKuAIUx"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -827,7 +887,7 @@ Get media pk from code
     result = cl.media_pk_from_code_v1(code="DRqAYKuAIUx")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -836,7 +896,9 @@ Get media pk from code
         "https://api.hikerapi.com/v1/media/pk/from/code",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"code": "DRqAYKuAIUx"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -847,10 +909,13 @@ Get media pk from code
       "https://api.hikerapi.com/v1/media/pk/from/code?code=DRqAYKuAIUx",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/media_pk_from_code_v1_media_pk_from_code_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -859,24 +924,25 @@ Get media pk from code
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/media/pk/from/url` { #get-v1mediapkfromurl .endpoint data-toc-label="/v1/media/pk/from/url" }
 
-### GET /v1/media/pk/from/url
-
-Get Media pk from URL
+Convert a post URL to a media ID.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `url` | string | Yes | Url |
+| `url` | string | Yes | URL of the post or reel |
+
+**Returns** a string.
 
 === "curl"
 
     ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/media/pk/from/url?url=https://www.instagram.com/p/DRqAYKuAIUx/"
+    curl -G -H "x-access-key: YOUR_TOKEN" \
+      --data-urlencode "url=https://www.instagram.com/p/DRqAYKuAIUx/" \
+      "https://api.hikerapi.com/v1/media/pk/from/url"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -885,7 +951,7 @@ Get Media pk from URL
     result = cl.media_pk_from_url_v1(url="https://www.instagram.com/p/DRqAYKuAIUx/")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -894,21 +960,27 @@ Get Media pk from URL
         "https://api.hikerapi.com/v1/media/pk/from/url",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"url": "https://www.instagram.com/p/DRqAYKuAIUx/"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
 === "JavaScript"
 
     ```javascript
+    const query = new URLSearchParams({ url: "https://www.instagram.com/p/DRqAYKuAIUx/" });
     const response = await fetch(
-      "https://api.hikerapi.com/v1/media/pk/from/url?url=https://www.instagram.com/p/DRqAYKuAIUx/",
+      `https://api.hikerapi.com/v1/media/pk/from/url?${query}`,
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/media_pk_from_url_v1_media_pk_from_url_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -917,15 +989,15 @@ Get Media pk from URL
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/media/user` { #get-v1mediauser .endpoint data-toc-label="/v1/media/user" }
 
-### GET /v1/media/user
-
-Get author of the media
+Author of a post.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `media_id` | string | Yes | Media Id |
+| `media_id` | string | Yes | Media ID (`pk`), for example `3776832898280228145` |
+
+**Returns** a [`UserShort`](../objects.md#usershort) object.
 
 === "curl"
 
@@ -934,7 +1006,7 @@ Get author of the media
       "https://api.hikerapi.com/v1/media/user?media_id=3776832898280228145"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -943,7 +1015,7 @@ Get author of the media
     result = cl.media_user_v1(media_id="3776832898280228145")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -952,7 +1024,9 @@ Get author of the media
         "https://api.hikerapi.com/v1/media/user",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"media_id": "3776832898280228145"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -963,10 +1037,13 @@ Get author of the media
       "https://api.hikerapi.com/v1/media/user?media_id=3776832898280228145",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Post%20Details/media_user_v1_media_user_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -983,37 +1060,35 @@ Get author of the media
 
 </details>
 
----
-
 ## Deprecated endpoints
 
-These endpoints are deprecated — use the recommended alternatives. Retired ones respond with **410 Gone** and are never charged (see [Response Codes](../response-codes.md)); the rest still work but will be removed in a future version.
+Use the alternative named for each endpoint. Retired endpoints answer **410 Gone** and are never charged, see [Response codes](../response-codes.md). The rest still work and will be removed in a future version.
 
-### ~~GET /v1/media/comments~~
+### <del><span class="http-method">GET</span> `/v1/media/comments`</del> { #get-v1mediacomments .endpoint data-toc-label="/v1/media/comments" }
 
 !!! warning
     Get media comments (one request is required for every 20 comments)
 
-### ~~GET /v1/media/download/photo~~
+### <del><span class="http-method">GET</span> `/v1/media/download/photo`</del> { #get-v1mediadownloadphoto .endpoint data-toc-label="/v1/media/download/photo" }
 
 !!! warning
     Photo Download
 
-### ~~GET /v1/media/download/photo/by/url~~
+### <del><span class="http-method">GET</span> `/v1/media/download/photo/by/url`</del> { #get-v1mediadownloadphotobyurl .endpoint data-toc-label="/v1/media/download/photo/by/url" }
 
 !!! warning
     Photo Download By Url
 
-### ~~GET /v1/media/download/video~~
+### <del><span class="http-method">GET</span> `/v1/media/download/video`</del> { #get-v1mediadownloadvideo .endpoint data-toc-label="/v1/media/download/video" }
 
 !!! warning
     Video Download
 
-### ~~GET /v1/media/download/video/by/url~~
+### <del><span class="http-method">GET</span> `/v1/media/download/video/by/url`</del> { #get-v1mediadownloadvideobyurl .endpoint data-toc-label="/v1/media/download/video/by/url" }
 
 !!! warning
     Video Download By Url
 
 ---
 
-**Ready to integrate?** First 100 requests free — [Get your API key →](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v1-media){ target=_blank }
+New to HikerAPI? [Get an API key](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v1-media){ target=_blank } with 100 free requests.

@@ -1,21 +1,25 @@
-# Highlights Endpoints
-
-Get story highlights by ID.
-
-!!! info "Authentication & errors"
-    All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
-
-**Endpoints:** [`/v2/highlight/by/id`](#get-v2highlightbyid)
-
+---
+title: "Highlights endpoints (REST v2)"
+description: "Get a story highlight with its items by ID."
 ---
 
-### GET /v2/highlight/by/id
+# Highlights endpoints (REST v2)
 
-Get highlight object by id. Returns a Highlight object.
+Get a story highlight with its items by ID.
+
+Every endpoint is a `GET` request with your key in the `x-access-key` header ([Authentication](../../getting-started/authentication.md)) and answers with JSON. Errors are listed in [Response codes](../response-codes.md).
+
+| Endpoint | What it does |
+|----------|--------------|
+| [`/v2/highlight/by/id`](#get-v2highlightbyid) | Highlight with its stories, by ID |
+
+## <span class="http-method">GET</span> `/v2/highlight/by/id` { #get-v2highlightbyid .endpoint data-toc-label="/v2/highlight/by/id" }
+
+Highlight with its stories, by ID.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `id` | string | Yes | Id |
+| `id` | string | Yes | Highlight ID (`pk`), digits only |
 | `safe_int` | boolean | No | Convert all big integers to strings |
 
 === "curl"
@@ -25,7 +29,7 @@ Get highlight object by id. Returns a Highlight object.
       "https://api.hikerapi.com/v2/highlight/by/id?id=18085475671830440"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -34,7 +38,7 @@ Get highlight object by id. Returns a Highlight object.
     result = cl.highlight_by_id_v2(id="18085475671830440")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -43,7 +47,9 @@ Get highlight object by id. Returns a Highlight object.
         "https://api.hikerapi.com/v2/highlight/by/id",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"id": "18085475671830440"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -54,11 +60,14 @@ Get highlight object by id. Returns a Highlight object.
       "https://api.hikerapi.com/v2/highlight/by/id?id=18085475671830440",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
-<summary>Example response</summary>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Highlights/highlight_by_id_v2_highlight_by_id_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
+<summary>Example response (abridged: long lists and strings are cut)</summary>
 
 ```json
 {
@@ -141,62 +150,6 @@ Get highlight object by id. Returns a Highlight object.
             "locations": [],
             "stickers": [],
             "medias": []
-          },
-          {
-            "pk": "3773586006193708855",
-            "id": "3773586006193708855_75885841119",
-            "code": "DReeHq0j583",
-            "taken_at": "2025-11-25T10:28:38Z",
-            "media_type": 2,
-            "product_type": "story",
-            "thumbnail_url": "https://scontent-lax3-1.cdninstagram.com/...",
-            "user": {
-              "pk": "75885841119",
-              "id": "75885841119",
-              "username": null,
-              "full_name": "",
-              "profile_pic_url": null,
-              "profile_pic_url_hd": null,
-              "is_private": false,
-              "is_verified": null
-            },
-            "video_url": "https://scontent-lax3-1.cdninstagram.com/...",
-            "video_duration": 20.038000106811523,
-            "sponsor_tags": [],
-            "mentions": [],
-            "links": [],
-            "hashtags": [],
-            "locations": [],
-            "stickers": [],
-            "medias": []
-          },
-          {
-            "pk": "3777839902093167269",
-            "id": "3777839902093167269_75885841119",
-            "code": "DRtlWAGj0ql",
-            "taken_at": "2025-12-01T07:20:23Z",
-            "media_type": 2,
-            "product_type": "story",
-            "thumbnail_url": "https://scontent-lax7-1.cdninstagram.com/...",
-            "user": {
-              "pk": "75885841119",
-              "id": "75885841119",
-              "username": null,
-              "full_name": "",
-              "profile_pic_url": null,
-              "profile_pic_url_hd": null,
-              "is_private": false,
-              "is_verified": null
-            },
-            "video_url": "https://scontent-lax7-1.cdninstagram.com/...",
-            "video_duration": 20.038000106811523,
-            "sponsor_tags": [],
-            "mentions": [],
-            "links": [],
-            "hashtags": [],
-            "locations": [],
-            "stickers": [],
-            "medias": []
           }
         ],
         "is_nux": false,
@@ -232,4 +185,4 @@ Get highlight object by id. Returns a Highlight object.
 
 ---
 
-**Ready to integrate?** First 100 requests free — [Get your API key →](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v2-highlights){ target=_blank }
+New to HikerAPI? [Get an API key](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v2-highlights){ target=_blank } with 100 free requests.

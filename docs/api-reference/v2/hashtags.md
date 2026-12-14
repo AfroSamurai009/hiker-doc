@@ -1,22 +1,28 @@
-# Hashtag Endpoints
-
-Get hashtag info and media.
-
-!!! info "Authentication & errors"
-    All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
-
-**Endpoints:** [`/v2/hashtag/by/name`](#get-v2hashtagbyname)
-
+---
+title: "Hashtags endpoints (REST v2)"
+description: "Get a hashtag by name as Instagram returns it."
 ---
 
-### GET /v2/hashtag/by/name
+# Hashtags endpoints (REST v2)
 
-Get hashtag object by name. Returns a Hashtag object.
+Get a hashtag by name as Instagram returns it.
+
+Every endpoint is a `GET` request with your key in the `x-access-key` header ([Authentication](../../getting-started/authentication.md)) and answers with JSON. Errors are listed in [Response codes](../response-codes.md).
+
+| Endpoint | What it does |
+|----------|--------------|
+| [`/v2/hashtag/by/name`](#get-v2hashtagbyname) | Hashtag by name, as Instagram's full JSON |
+
+## <span class="http-method">GET</span> `/v2/hashtag/by/name` { #get-v2hashtagbyname .endpoint data-toc-label="/v2/hashtag/by/name" }
+
+Hashtag by name, as Instagram's full JSON.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `name` | string | Yes | Name |
+| `name` | string | Yes | Hashtag without the `#` |
 | `safe_int` | boolean | No | Convert all big integers to strings |
+
+**Returns** a JSON object as Instagram returns it. It has no fixed schema, see the example.
 
 === "curl"
 
@@ -25,7 +31,7 @@ Get hashtag object by name. Returns a Hashtag object.
       "https://api.hikerapi.com/v2/hashtag/by/name?name=love"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -34,7 +40,7 @@ Get hashtag object by name. Returns a Hashtag object.
     result = cl.hashtag_by_name_v2(name="love")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -43,7 +49,9 @@ Get hashtag object by name. Returns a Hashtag object.
         "https://api.hikerapi.com/v2/hashtag/by/name",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"name": "love"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -54,10 +62,13 @@ Get hashtag object by name. Returns a Hashtag object.
       "https://api.hikerapi.com/v2/hashtag/by/name?name=love",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Hashtags/hashtag_by_name_v2_hashtag_by_name_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -80,27 +91,25 @@ Get hashtag object by name. Returns a Hashtag object.
 
 </details>
 
----
-
 ## Deprecated endpoints
 
-These endpoints are deprecated — use the recommended alternatives. Retired ones respond with **410 Gone** and are never charged (see [Response Codes](../response-codes.md)); the rest still work but will be removed in a future version.
+Use the alternative named for each endpoint. Retired endpoints answer **410 Gone** and are never charged, see [Response codes](../response-codes.md). The rest still work and will be removed in a future version.
 
-### ~~GET /v2/hashtag/medias/clips~~
+### <del><span class="http-method">GET</span> `/v2/hashtag/medias/top`</del> { #get-v2hashtagmediastop .endpoint data-toc-label="/v2/hashtag/medias/top" }
 
 !!! warning
-    Gone: use /g2/hashtag/medias (reels and posts)
+    Gone: use [`/g2/hashtag/medias`](../gql/index.md#get-g2hashtagmedias)
 
-### ~~GET /v2/hashtag/medias/recent~~
+### <del><span class="http-method">GET</span> `/v2/hashtag/medias/recent`</del> { #get-v2hashtagmediasrecent .endpoint data-toc-label="/v2/hashtag/medias/recent" }
 
 !!! warning
     Gone: Instagram closed the recent tab, no replacement
 
-### ~~GET /v2/hashtag/medias/top~~
+### <del><span class="http-method">GET</span> `/v2/hashtag/medias/clips`</del> { #get-v2hashtagmediasclips .endpoint data-toc-label="/v2/hashtag/medias/clips" }
 
 !!! warning
-    Gone: use /g2/hashtag/medias
+    Gone: use [`/g2/hashtag/medias`](../gql/index.md#get-g2hashtagmedias) (reels and posts)
 
 ---
 
-**Ready to integrate?** First 100 requests free — [Get your API key →](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v2-hashtags){ target=_blank }
+New to HikerAPI? [Get an API key](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v2-hashtags){ target=_blank } with 100 free requests.

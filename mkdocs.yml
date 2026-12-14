@@ -1,50 +1,77 @@
-site_name: HikerAPI Documentation
+site_name: HikerAPI Docs
 # Canonical base URL: <link rel="canonical"> and sitemap.xml are built from it.
 # Read the Docs passes READTHEDOCS_CANONICAL_URL to every build, and it follows
 # the project's canonical domain (a custom domain once one is set, otherwise
 # hiker-doc.readthedocs.io). The literal is only the fallback for local builds.
 # Do not hardcode another host here: scripts/check_canonical.py guards this.
 site_url: !ENV [READTHEDOCS_CANONICAL_URL, "https://hiker-doc.readthedocs.io/en/latest/"]
-site_description: Instagram Data API — profiles, posts, stories, reels, comments, followers, hashtags, locations
+site_description: Documentation of HikerAPI, an HTTP API for public Instagram data. Profiles, posts, reels, stories, comments, followers, hashtags and places as JSON.
+copyright: HikerAPI
 
 theme:
   name: material
   custom_dir: docs/overrides
+  logo: assets/logo.svg
+  favicon: assets/favicon.png
+  # The product site uses the system font stack, and so do the docs: no font
+  # is downloaded from a third party. The stack itself is in extra.css.
+  font: false
   palette:
-    - scheme: default
-      primary: indigo
-      accent: indigo
+    # Colours are the product's, set in extra.css ("custom"). The scheme
+    # follows the reader's system setting until they use the toggle.
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-7
+        icon: material/weather-night
         name: Switch to dark mode
-    - scheme: slate
-      primary: indigo
-      accent: indigo
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-4
+        icon: material/weather-sunny
         name: Switch to light mode
   features:
     - navigation.tabs
     - navigation.tabs.sticky
     - navigation.sections
+    - navigation.indexes
+    - navigation.path
     - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    - toc.follow
     - search.suggest
     - search.highlight
+    - search.share
     - content.tabs.link
     - content.code.copy
     - announce.dismiss
-    - navigation.path
-  icon:
-    logo: material/api
 
 exclude_docs: |
   superpowers/
+
+# A broken link or anchor is a warning, and "mkdocs build --strict" turns a
+# warning into an error. CI runs the strict build on every pull request.
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
 
 plugins:
   - search
 
 hooks:
   - scripts/endpoint_count_hook.py
+  - scripts/llms_hook.py
 
 markdown_extensions:
   - admonition
@@ -59,57 +86,79 @@ markdown_extensions:
   - tables
   - attr_list
   - md_in_html
+  - toc:
+      permalink: true
+      permalink_title: Link to this section
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
+# File paths are public URLs: regroup pages here freely, but do not move or
+# rename the files.
 nav:
   - Home: index.md
-  - Getting Started:
-    - Quick Start: getting-started/quick-start.md
+  - Get started:
+    - Quick start: getting-started/quick-start.md
     - Authentication: getting-started/authentication.md
-  - API Reference:
-    - v1 Overview: api-reference/v1/index.md
-    - v1 User: api-reference/v1/user.md
-    - v1 Media: api-reference/v1/media.md
-    - v1 Stories: api-reference/v1/stories.md
-    - v1 Highlights: api-reference/v1/highlights.md
-    - v1 Hashtags: api-reference/v1/hashtags.md
-    - v1 Locations: api-reference/v1/locations.md
-    - v1 Shop: api-reference/v1/shop.md
-    - v1 Search: api-reference/v1/search.md
-    - v2 Overview: api-reference/v2/index.md
-    - v2 User: api-reference/v2/user.md
-    - v2 Media: api-reference/v2/media.md
-    - v2 Stories: api-reference/v2/stories.md
-    - v2 Highlights: api-reference/v2/highlights.md
-    - v2 Hashtags: api-reference/v2/hashtags.md
-    - v2 Locations: api-reference/v2/locations.md
-    - v2 Search: api-reference/v2/search.md
-    - v2 Track: api-reference/v2/track.md
-    - GraphQL API: api-reference/gql/index.md
+  - Guides:
+    - Pagination: guides/pagination.md
+    - Instagram IDs: guides/instagram-ids.md
+    - Request costs: guides/request-costs.md
+    - Rate limits: guides/rate-limits.md
+    - AI agents and MCP: guides/ai-agents.md
+  - API reference:
+    - api-reference/index.md
+    - REST v1:
+      - api-reference/v1/index.md
+      - User: api-reference/v1/user.md
+      - Media: api-reference/v1/media.md
+      - Stories: api-reference/v1/stories.md
+      - Highlights: api-reference/v1/highlights.md
+      - Hashtags: api-reference/v1/hashtags.md
+      - Locations: api-reference/v1/locations.md
+      - Shop: api-reference/v1/shop.md
+      - Search: api-reference/v1/search.md
+    - REST v2:
+      - api-reference/v2/index.md
+      - User: api-reference/v2/user.md
+      - Media: api-reference/v2/media.md
+      - Stories: api-reference/v2/stories.md
+      - Highlights: api-reference/v2/highlights.md
+      - Hashtags: api-reference/v2/hashtags.md
+      - Locations: api-reference/v2/locations.md
+      - Search: api-reference/v2/search.md
+      - Track: api-reference/v2/track.md
+    - GraphQL: api-reference/gql/index.md
     - System: api-reference/system.md
-    - Response Codes: api-reference/response-codes.md
+    - Objects: api-reference/objects.md
+    - Response codes: api-reference/response-codes.md
   - SDKs:
     - Python: sdk/python.md
     - JavaScript: sdk/javascript.md
     - Go: sdk/go.md
     - PHP: sdk/php.md
-  - Guides:
-    - Rate Limits: guides/rate-limits.md
-    - Request Costs: guides/request-costs.md
-  - Support:
-    - Contacts: support/contacts.md
+  - Support: support/contacts.md
 
 extra:
   social:
-    - icon: fontawesome/brands/telegram
-      link: https://t.me/hikerapi
-    - icon: fontawesome/brands/python
-      link: https://pypi.org/project/hikerapi/
     - icon: material/web
       link: https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=footer
-      name: HikerAPI — Start Free Trial
+      name: hikerapi.com
+    - icon: material/list-status
+      link: https://hikerapi.com/status
+      name: Service status
+    - icon: material/history
+      link: https://hikerapi.com/changelog
+      name: Changelog
+    - icon: fontawesome/brands/telegram
+      link: https://t.me/hikerapi
+      name: Telegram
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/hikerapi/
+      name: Python SDK on PyPI
+    - icon: fontawesome/brands/npm
+      link: https://www.npmjs.com/package/hikerapi
+      name: JavaScript SDK on npm
   generator: false
 
 extra_css:

@@ -45,12 +45,18 @@ def build(env_value, out_dir):
     env.pop(ENV_VAR, None)
     if env_value is not None:
         env[ENV_VAR] = env_value
-    subprocess.run(
-        [sys.executable, "-m", "mkdocs", "build", "-q", "--strict"]
+    # No -q here: in quiet mode MkDocs drops warnings before --strict can
+    # count them, and a build with a broken link would pass.
+    result = subprocess.run(
+        [sys.executable, "-m", "mkdocs", "build", "--strict"]
         + ["-f", str(ROOT / "mkdocs.yml"), "-d", str(out_dir)],
-        check=True,
+        capture_output=True,
+        text=True,
         env=env,
     )
+    if result.returncode:
+        print(result.stdout + result.stderr)
+        sys.exit(f"mkdocs build failed for {ENV_VAR}={env_value or '<unset>'}")
 
 
 def check(out_dir, base):

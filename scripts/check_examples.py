@@ -11,7 +11,12 @@ looking fine on the page. This script fails when
    package on npm does not have;
 3. an example URL points at an endpoint that is missing from
    ``docs/openapi.json`` or is deprecated there (retired ones answer 410);
-4. a page under ``docs/`` is not listed in the ``nav`` of ``mkdocs.yml``.
+4. a page under ``docs/`` is not listed in the ``nav`` of ``mkdocs.yml``;
+5. a page has no ``description`` in its front matter (it becomes the search
+   snippet, the link preview and the line in ``llms.txt``), or two pages
+   share a title;
+6. a hand-written page names an endpoint that is deprecated or unknown;
+7. a ``json`` example on a hand-written page is not valid JSON.
 
 Usage:
     uvx --with hikerapi python scripts/check_examples.py
@@ -37,6 +42,16 @@ PY_CALL = re.compile(r"\bcl\.([A-Za-z_][A-Za-z0-9_]*)\(")
 JS_CALL = re.compile(r"\bclient\.([A-Za-z_][A-Za-z0-9_.]*)\(")
 API_URL = re.compile(r"api\.hikerapi\.com(/[A-Za-z0-9_/.-]*)")
 INLINE_CODE = re.compile(r"`([^`]+)`")
+ENDPOINT = re.compile(r"^/(?:v[123]|a2|g[12]|gql|sys)/[A-Za-z0-9_/]*[A-Za-z0-9_]$")
+FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+META_LINE = re.compile(r"^(title|description):\s*(.+)$", re.MULTILINE)
+H1 = re.compile(r"^# (.+)$", re.MULTILINE)
+
+# Written by scripts/generate_docs.py: they list deprecated endpoints on
+# purpose and are checked by the generator itself.
+GENERATED = re.compile(
+    r"^api-reference/(?!index\.md|response-codes\.md|v[12]/index\.md)"
+)
 JS_METHOD = re.compile(r"^\s+async\s+([A-Za-z0-9_]+)\(", re.MULTILINE)
 
 
@@ -91,6 +106,34 @@ def live_and_deprecated_paths():
     return live, deprecated
 
 
+def page_meta(text):
+    """(title, description) of a page: front matter first, then the H1."""
+    meta = {}
+    front = FRONT_MATTER.match(text)
+    if front:
+        for key, value in META_LINE.findall(front.group(1)):
+            meta[key] = value.strip().strip('"')
+    if "title" not in meta:
+        heading = H1.search(text)
+        meta["title"] = heading.group(1).strip() if heading else ""
+    return meta.get("title", ""), meta.get("description", "")
+
+
+def json_blocks(text):
+    """(first line number, source) of every ```json block on a page."""
+    block, start = None, 0
+    for number, lang, line in iter_code_lines(text):
+        if lang != "json":
+            continue
+        if block is None or number != start + len(block):
+            if block:
+                yield start, "\n".join(block)
+            block, start = [], number
+        block.append(line)
+    if block:
+        yield start, "\n".join(block)
+
+
 def main():
     py_methods = python_sdk_methods()
     js_methods = javascript_sdk_methods()
@@ -98,14 +141,36 @@ def main():
     nav = (ROOT / "mkdocs.yml").read_text()
 
     problems = []
+    titles = {}
     pages = sorted(DOCS_DIR.rglob("*.md"))
     for page in pages:
         rel = page.relative_to(DOCS_DIR).as_posix()
+        text = page.read_text()
+        handwritten = not GENERATED.match(rel)
         if rel not in nav:
             problems.append(f"{rel}: page is not in the nav of mkdocs.yml")
 
-        for number, lang, line in iter_code_lines(page.read_text()):
+        title, description = page_meta(text)
+        if not description:
+            problems.append(f"{rel}: no description in the front matter")
+        if title in titles:
+            problems.append(f"{rel}: same title as {titles[title]}: {title!r}")
+        titles[title] = rel
+
+        if handwritten:
+            for number, source in json_blocks(text):
+                try:
+                    json.loads(source)
+                except ValueError as error:
+                    problems.append(f"{rel}:{number}: json example: {error}")
+
+        for number, lang, line in iter_code_lines(text):
             where = f"{rel}:{number}"
+            if handwritten and lang == "inline" and ENDPOINT.match(line):
+                if line in deprecated:
+                    problems.append(f"{where}: {line} is deprecated")
+                elif line not in live:
+                    problems.append(f"{where}: {line} is not in openapi.json")
             if lang in ("python", "py", "inline"):
                 for name in PY_CALL.findall(line):
                     if name not in py_methods:
