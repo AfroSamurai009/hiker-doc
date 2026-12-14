@@ -7,7 +7,7 @@ description: "Get the active stories of a user, a single story by ID or URL, and
 
 Get the active stories of a user, a single story by ID or URL, and direct download links for story files.
 
-Every endpoint is a `GET` request with your key in the `x-access-key` header ([Authentication](../../getting-started/authentication.md)) and answers with JSON. Errors are listed in [Response codes](../response-codes.md).
+Every endpoint is a `GET` request with your key in the `x-access-key` header ([Authentication](../../getting-started/authentication.md)) and answers with JSON, except the download endpoints: they answer with the file. Errors are listed in [Response codes](../response-codes.md).
 
 | Endpoint | What it does |
 |----------|--------------|
@@ -499,10 +499,12 @@ Photo or video file of a story, by story ID.
 |-----------|------|----------|-------------|
 | `id` | string | Yes | Story ID (`pk`) |
 
+**Returns** the file itself, not JSON: `image/jpeg` for a photo story, a video file for a video story. The `Content-Type` header says which.
+
 === "curl"
 
     ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
+    curl -o story_file -H "x-access-key: YOUR_TOKEN" \
       "https://api.hikerapi.com/v1/story/download?id=3776832898280228145"
     ```
 
@@ -513,6 +515,10 @@ Photo or video file of a story, by story ID.
 
     cl = Client(token="YOUR_TOKEN")
     result = cl.story_download_v1(id="3776832898280228145")
+    # bytes of the file, or a dict with the error
+    if isinstance(result, bytes):
+        with open("story_file", "wb") as f:
+            f.write(result)
     ```
 
 === "Python requests"
@@ -527,7 +533,8 @@ Photo or video file of a story, by story ID.
         timeout=30,
     )
     response.raise_for_status()
-    print(response.json())
+    with open("story_file", "wb") as f:
+        f.write(response.content)
     ```
 
 === "JavaScript"
@@ -538,7 +545,7 @@ Photo or video file of a story, by story ID.
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    const bytes = await response.arrayBuffer(); // the file
     ```
 
 [Try it in the API explorer](https://api.hikerapi.com/docs#/Stories/story_download_v1_story_download_get){ .explorer-link target=_blank rel=noopener }
@@ -552,13 +559,15 @@ Download story file by URL to file
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `url` | string | Yes | URL of the story |
+| `url` | string | Yes | Direct link to the file: `video_url` or `thumbnail_url` of a story object. A link to the story page is refused |
+
+**Returns** the file itself, not JSON: `image/jpeg` for a photo story, a video file for a video story. The `Content-Type` header says which.
 
 === "curl"
 
     ```bash
-    curl -G -H "x-access-key: YOUR_TOKEN" \
-      --data-urlencode "url=https://www.instagram.com/stories/natgeo/3776832898280228145/" \
+    curl -G -o story_file -H "x-access-key: YOUR_TOKEN" \
+      --data-urlencode "url=https://scontent.cdninstagram.com/v/t51.2885-15/story.jpg" \
       "https://api.hikerapi.com/v1/story/download/by/url"
     ```
 
@@ -568,7 +577,11 @@ Download story file by URL to file
     from hikerapi import Client
 
     cl = Client(token="YOUR_TOKEN")
-    result = cl.story_download_by_url_v1(url="https://www.instagram.com/stories/natgeo/3776832898280228145/")
+    result = cl.story_download_by_url_v1(url="https://scontent.cdninstagram.com/v/t51.2885-15/story.jpg")
+    # bytes of the file, or a dict with the error
+    if isinstance(result, bytes):
+        with open("story_file", "wb") as f:
+            f.write(result)
     ```
 
 === "Python requests"
@@ -579,23 +592,24 @@ Download story file by URL to file
     response = requests.get(
         "https://api.hikerapi.com/v1/story/download/by/url",
         headers={"x-access-key": "YOUR_TOKEN"},
-        params={"url": "https://www.instagram.com/stories/natgeo/3776832898280228145/"},
+        params={"url": "https://scontent.cdninstagram.com/v/t51.2885-15/story.jpg"},
         timeout=30,
     )
     response.raise_for_status()
-    print(response.json())
+    with open("story_file", "wb") as f:
+        f.write(response.content)
     ```
 
 === "JavaScript"
 
     ```javascript
-    const query = new URLSearchParams({ url: "https://www.instagram.com/stories/natgeo/3776832898280228145/" });
+    const query = new URLSearchParams({ url: "https://scontent.cdninstagram.com/v/t51.2885-15/story.jpg" });
     const response = await fetch(
       `https://api.hikerapi.com/v1/story/download/by/url?${query}`,
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    const bytes = await response.arrayBuffer(); // the file
     ```
 
 [Try it in the API explorer](https://api.hikerapi.com/docs#/Stories/story_download_by_url_v1_story_download_by_url_get){ .explorer-link target=_blank rel=noopener }
@@ -608,10 +622,12 @@ Story file by the URL of the story.
 |-----------|------|----------|-------------|
 | `url` | string | Yes | URL of the story |
 
+**Returns** the file itself, not JSON: `image/jpeg` for a photo story, a video file for a video story. The `Content-Type` header says which.
+
 === "curl"
 
     ```bash
-    curl -G -H "x-access-key: YOUR_TOKEN" \
+    curl -G -o story_file -H "x-access-key: YOUR_TOKEN" \
       --data-urlencode "url=https://www.instagram.com/stories/natgeo/3776832898280228145/" \
       "https://api.hikerapi.com/v1/story/download/by/story/url"
     ```
@@ -623,6 +639,10 @@ Story file by the URL of the story.
 
     cl = Client(token="YOUR_TOKEN")
     result = cl.story_download_by_story_url_v1(url="https://www.instagram.com/stories/natgeo/3776832898280228145/")
+    # bytes of the file, or a dict with the error
+    if isinstance(result, bytes):
+        with open("story_file", "wb") as f:
+            f.write(result)
     ```
 
 === "Python requests"
@@ -637,7 +657,8 @@ Story file by the URL of the story.
         timeout=30,
     )
     response.raise_for_status()
-    print(response.json())
+    with open("story_file", "wb") as f:
+        f.write(response.content)
     ```
 
 === "JavaScript"
@@ -649,7 +670,7 @@ Story file by the URL of the story.
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    const bytes = await response.arrayBuffer(); // the file
     ```
 
 [Try it in the API explorer](https://api.hikerapi.com/docs#/Stories/story_download_by_story_url_v1_story_download_by_story_url_get){ .explorer-link target=_blank rel=noopener }

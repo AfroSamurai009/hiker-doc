@@ -17,6 +17,8 @@ Every endpoint is a `GET` request with your key in the `x-access-key` header ([A
 
 Search places by name.
 
+Return one response of map place suggestions, excluding hashtags.
+
 Instagram may recommend places even when the query has no exact match.
 No coordinates are supplied unless explicitly provided. Missing location
 fields are not filled. Serving-account saved-place state is excluded.

@@ -21,6 +21,8 @@ Requests left and money on the account (free, not billed)
 
 Balance of your account: how many requests are left and how much money is on it.
 
+**The two values refresh at different rates:**
+
 * `requests` is **real time** — it goes down with every call you make.
 * `amount` is **settled once per hour** — spending is charged in whole
   hours, a few minutes after the hour ends. Between charges `amount` looks

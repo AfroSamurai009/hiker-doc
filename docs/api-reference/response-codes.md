@@ -61,7 +61,8 @@ Use `exc_type` and the status code in your code. The text in `detail` can change
 | Response | Retry? |
 |----------|--------|
 | `429` | Yes. Wait the number of seconds in the `Retry-After` header |
-| `500`, `503`, `504`, network errors and timeouts | Yes, up to a few times, with a growing pause. These calls are not charged |
+| `500`, `503`, `504` | Yes, up to a few times, with a growing pause. These answers are not charged |
+| No answer: your timeout fired or the connection dropped | Yes, up to a few times. The call may have reached the API and been charged, and the retry is a new call |
 | `400`, `401`, `402`, `403`, `404`, `410`, `422` | No. The same request gives the same answer |
 
 Set a timeout on every request and a limit on the number of attempts. The [rate limits guide](../guides/rate-limits.md#example-async-with-rate-limiting) has a complete example.

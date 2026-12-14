@@ -81,10 +81,10 @@ The generator stops and says what to do when
 It also lists parameters the spec gives no description for. Add a hint to
 `PARAM_HINTS` only when the meaning holds on every endpoint that uses the name.
 
-Two tables hold facts the spec does not carry yet, each checked on a live call:
-`EXTRA_COSTS` (endpoints that cost more than one request) and `NEXT_CURSOR`
-(where the next cursor is in an answer without a schema). Re-check them when
-the endpoints change.
+Three tables hold facts the spec does not carry yet, each checked on a live call:
+`EXTRA_COSTS` (endpoints that cost more than one request), `NEXT_CURSOR` (where
+the next cursor is in an answer without a schema) and `FILE_ENDPOINTS` (endpoints
+that answer with a file instead of JSON). Re-check them when the endpoints change.
 
 ## File structure
 

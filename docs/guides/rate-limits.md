@@ -59,7 +59,7 @@ MAX_ATTEMPTS = 5
 
 
 class Pacer:
-    """Lets at most `rate` requests start per second."""
+    """Lets requests start one by one, at least 1/rate seconds apart."""
 
     def __init__(self, rate: float):
         self.interval = 1 / rate
@@ -67,11 +67,13 @@ class Pacer:
         self.lock = asyncio.Lock()
 
     async def wait(self):
+        # The lock is held while sleeping: the next task starts counting
+        # from the moment this one was really let through.
         async with self.lock:
-            now = time.monotonic()
-            slot = max(now, self.next_slot)
-            self.next_slot = slot + self.interval
-        await asyncio.sleep(slot - now)
+            delay = self.next_slot - time.monotonic()
+            if delay > 0:
+                await asyncio.sleep(delay)
+            self.next_slot = time.monotonic() + self.interval
 
 
 async def get(client: httpx.AsyncClient, pacer: Pacer, path: str, params: dict):
@@ -110,4 +112,4 @@ async def main():
 asyncio.run(main())
 ```
 
-The same `Pacer` works for any number of tasks: they all wait for their turn in one queue, so the total never goes over the limit.
+The same `Pacer` works for any number of tasks: they wait for their turn in one queue and are let through one at a time, so a pause in your program cannot release a burst of them at once.

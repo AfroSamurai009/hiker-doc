@@ -27,6 +27,9 @@ CLIP_MEDIA_ID = (
     "3973791230319739409"  # public reel with music, clean clips_metadata response
 )
 STORY_URL = f"https://www.instagram.com/stories/{USER_USERNAME}/3776832898280228145/"  # noqa: E501
+# /v1/story/download/by/url takes the link to the file, not to the story page.
+# Real links are signed and expire, so this one only shows the shape.
+STORY_FILE_URL = "https://scontent.cdninstagram.com/v/t51.2885-15/story.jpg"
 SHARE_URL = f"https://www.instagram.com/p/{MEDIA_CODE}/"
 
 ENDPOINT_PARAMS = {
@@ -163,7 +166,7 @@ ENDPOINT_PARAMS = {
     "/v1/story/by/id": {"id": MEDIA_ID},
     "/v1/story/by/url": {"url": STORY_URL},
     "/v1/story/download": {"id": MEDIA_ID},
-    "/v1/story/download/by/url": {"url": STORY_URL},
+    "/v1/story/download/by/url": {"url": STORY_FILE_URL},
     "/v1/story/download/by/story/url": {"url": STORY_URL},
     # Story — v2
     "/v2/story/by/id": {"id": MEDIA_ID},

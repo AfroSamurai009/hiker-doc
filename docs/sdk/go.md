@@ -46,9 +46,9 @@ func get(path string, params url.Values, out any) error {
 }
 
 type User struct {
-	Pk            int64  `json:"pk"`
-	Username      string `json:"username"`
-	FollowerCount int64  `json:"follower_count"`
+	Pk            json.Number `json:"pk"` // an ID: a number or a string
+	Username      string      `json:"username"`
+	FollowerCount int64       `json:"follower_count"`
 }
 
 func main() {
@@ -57,11 +57,11 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("%s: pk %d, %d followers\n", user.Username, user.Pk, user.FollowerCount)
+	fmt.Printf("%s: pk %s, %d followers\n", user.Username, user.Pk, user.FollowerCount)
 }
 ```
 
-Decode into structs with `int64` fields, as above. A `map[string]interface{}` turns every number into a `float64`, which rounds 19-digit media IDs, see [Instagram IDs](../guides/instagram-ids.md#big-numbers-in-javascript).
+Decode into structs, as above: counters as `int64`, IDs as `json.Number`. The API sends an ID as a number on some endpoints and as a string on others, and `json.Number` takes both without losing a digit. A `map[string]interface{}` turns every number into a `float64`, which rounds 19-digit media IDs, see [Instagram IDs](../guides/instagram-ids.md#big-numbers-in-javascript).
 
 ## Pagination example
 

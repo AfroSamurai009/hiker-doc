@@ -68,6 +68,7 @@ Endpoints with a `force` parameter first check that the account is not private. 
 | `400`, `403`, `404` | 1 request, whatever the endpoint normally takes. The API did the work, the answer is "not found" or "private" |
 | `401`, `402`, `410`, `422`, `429` | Free |
 | `500`, `503`, `504` | Free |
+| No answer: your timeout fired or the connection dropped | Unknown. The call may have finished on our side and been charged |
 | [`/sys/balance`](../api-reference/system.md#get-sysbalance) | Free |
 
 The `requests` number in [`/sys/balance`](../api-reference/system.md#get-sysbalance) goes down the moment a call arrives. If the call turns out to be free, the request comes back within seconds.

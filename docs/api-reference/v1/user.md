@@ -292,6 +292,9 @@ of former usernames.
 
 Reels of a user, one page per call.
 
+The response includes trial publications
+https://help.instagram.com/1013292530224018
+
 Trial publications have no "reshare_count" field if you need to filter them
 
 | Parameter | Type | Required | Description |

@@ -270,6 +270,11 @@ ID_SUBJECTS = [
     ("/user", "User ID (`pk`), for example `787132`"),
 ]
 URL_SUBJECTS = [
+    (
+        "/story/download/by/url",
+        "Direct link to the file: `video_url` or `thumbnail_url` of a story "
+        "object. A link to the story page is refused",
+    ),
     ("/share/", "Instagram share link"),
     ("/media/", "URL of the post or reel"),
     ("/story/", "URL of the story"),
@@ -307,6 +312,19 @@ PARAM_HINTS = {
     ),
 }
 CURSOR_HINT = "Cursor from the previous answer. Leave it out for the first page"
+
+# Endpoints that answer with the file itself instead of JSON. Checked on live
+# calls 15.12.2026: a photo story comes as image/jpeg, each call is 1 request.
+FILE_ENDPOINTS = {
+    "/v1/story/download",
+    "/v1/story/download/by/story/url",
+    "/v1/story/download/by/url",
+}
+FILE_RETURNS = (
+    "the file itself, not JSON: `image/jpeg` for a photo story, a video "
+    "file for a video story. The `Content-Type` header says which."
+)
+FILE_NAME = "story_file"
 
 MAX_EXAMPLE_LINES = 120
 MAX_STRING = 120
@@ -738,21 +756,22 @@ def _query_string(params):
 def _build_curl_example(path, params, cursor_param=None):
     """Build a curl code example."""
     url = f"{API_BASE}{path}"
+    save = f"-o {FILE_NAME} " if path in FILE_ENDPOINTS else ""
     if params and _needs_encoding(params):
-        lines = ['curl -G -H "x-access-key: YOUR_TOKEN" \\']
+        lines = [f'curl -G {save}-H "x-access-key: YOUR_TOKEN" \\']
         for key, value in params.items():
             lines.append(f'  --data-urlencode "{key}={_query_value(value)}" \\')
         lines.append(f'  "{url}"')
         line = "\n".join(lines)
     else:
         full_url = f"{url}?{_query_string(params)}" if params else url
-        line = f'curl -H "x-access-key: YOUR_TOKEN" \\\n  "{full_url}"'
+        line = f'curl {save}-H "x-access-key: YOUR_TOKEN" \\\n  "{full_url}"'
     if cursor_param:
         line += f"\n# Next page: add {cursor_param}=... from the previous response"
     return line
 
 
-def _build_python_sdk_example(sdk_info, params, cursor_param=None):
+def _build_python_sdk_example(sdk_info, params, cursor_param=None, to_file=False):
     """Build a Python SDK code example."""
     method_name = sdk_info["method_name"]
     sdk_params = sdk_info["params"]
@@ -775,6 +794,13 @@ def _build_python_sdk_example(sdk_info, params, cursor_param=None):
         'cl = Client(token="YOUR_TOKEN")',
         f"result = cl.{method_name}({kwargs_str})",
     ]
+    if to_file:
+        lines += [
+            "# bytes of the file, or a dict with the error",
+            "if isinstance(result, bytes):",
+            f'    with open("{FILE_NAME}", "wb") as f:',
+            "        f.write(result)",
+        ]
     sdk_names = {name for name, _ in sdk_params}
     if cursor_param and cursor_param in sdk_names:
         lines.append(
@@ -808,7 +834,11 @@ def _build_requests_example(path, params, cursor_param=None):
     if cursor_param:
         lines.append(f'# Next page: add "{cursor_param}": "..." to params')
     lines.append("response.raise_for_status()")
-    lines.append("print(response.json())")
+    if path in FILE_ENDPOINTS:
+        lines.append(f'with open("{FILE_NAME}", "wb") as f:')
+        lines.append("    f.write(response.content)")
+    else:
+        lines.append("print(response.json())")
     return "\n".join(lines)
 
 
@@ -830,8 +860,11 @@ def _build_js_example(path, params, cursor_param=None):
         '  { headers: { "x-access-key": "YOUR_TOKEN" } }',
         ");",
         "if (!response.ok) throw new Error(`HTTP ${response.status}`);",
-        "const data = await response.json();",
     ]
+    if path in FILE_ENDPOINTS:
+        lines.append("const bytes = await response.arrayBuffer(); // the file")
+    else:
+        lines.append("const data = await response.json();")
     if cursor_param:
         lines.append(f"// Next page: add {cursor_param}=... to the query")
     return "\n".join(lines)
@@ -845,7 +878,9 @@ def _code_tabs(path, sdk_info, cursor_param):
             (
                 "Python SDK",
                 "python",
-                _build_python_sdk_example(sdk_info, params, cursor_param),
+                _build_python_sdk_example(
+                    sdk_info, params, cursor_param, path in FILE_ENDPOINTS
+                ),
             )
         )
     tabs.append(
@@ -955,11 +990,31 @@ def _prose(operation):
     return [summary, description]
 
 
-def _is_bare(paragraph):
-    """A spec text that is only a title: "User Stories", "Get media object"."""
-    if re.search(ENDPOINT_PATH, paragraph) or "`" in paragraph:
+# Spec texts that only name the endpoint again ("User Stories", "Get media
+# object") are dropped where we have our own one-liner. The rule is about
+# titles, not about length: a short text that states a fact is kept.
+TITLE_VERB = re.compile(r"(?i)^(get|search|returns?|fetch|download|whether)\b")
+FACT_WORD = re.compile(
+    r"(?i)\b(only|not|omits?|without|exclud\w+|except|includes?)\b|https?://|="
+)
+# The spec masks instagram.com in its examples: "https://ins...ram.com/p/..."
+MASKED_URL = re.compile(r"\w\.\.\.ram\.com")
+
+
+def _is_bare(paragraph, operation, lead):
+    """A spec text that adds nothing to our one-liner."""
+    short = len(paragraph.split()) < 10
+    if short and MASKED_URL.search(paragraph):
+        return True  # an example that cannot be used; the parameters have a real one
+    if not short or re.search(ENDPOINT_PATH, paragraph) or "`" in paragraph:
         return False
-    return len(paragraph.split()) < 10
+    if FACT_WORD.search(paragraph):
+        return False
+    if set(re.findall(r"\d+", paragraph)) - set(re.findall(r"\d+", lead)):
+        return False  # a number our one-liner does not carry
+    summary = (operation.get("summary") or "").strip()
+    is_auto_title = paragraph == summary and _is_auto_summary(operation)
+    return is_auto_title or bool(TITLE_VERB.match(paragraph))
 
 
 def _description(operation, path):
@@ -969,7 +1024,8 @@ def _description(operation, path):
     if not lead:
         return prose
     paragraphs = [p.strip() for text in prose for p in re.split(r"\n\s*\n", text)]
-    return [f"{lead}."] + [p for p in paragraphs if p and not _is_bare(p)]
+    kept = [p for p in paragraphs if p and not _is_bare(p, operation, lead)]
+    return [f"{lead}."] + kept
 
 
 def _cost(operation, path):
@@ -1027,7 +1083,10 @@ def _generate_endpoint_section(path, spec, sdk_sigs, resource_key):
         lines.append(pagination)
         lines.append("")
 
-    returns = _returns(operation, objects_link)
+    if path in FILE_ENDPOINTS:
+        returns = FILE_RETURNS
+    else:
+        returns = _returns(operation, objects_link)
     if returns:
         lines.append(f"**Returns** {returns}")
         lines.append("")
@@ -1090,10 +1149,13 @@ def _generate_page(resource_key, spec, sdk_sigs):
     lines.append("")
     lines.append(res["description"])
     lines.append("")
+    answers = "answers with JSON"
+    if any(path in FILE_ENDPOINTS for path in active):
+        answers += ", except the download endpoints: they answer with the file"
     lines.append(
         "Every endpoint is a `GET` request with your key in the "
-        f"`x-access-key` header ([Authentication]({auth_link})) and answers "
-        f"with JSON. Errors are listed in [Response codes]({codes_link})."
+        f"`x-access-key` header ([Authentication]({auth_link})) and {answers}. "
+        f"Errors are listed in [Response codes]({codes_link})."
     )
     lines.append("")
 

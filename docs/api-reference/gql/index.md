@@ -3891,6 +3891,9 @@ Accounts that liked a post, without pagination.
 
 Get likers on a media (paging is unavailable on this endpoint).
 
+The upstream response omits friendship_status.muting and
+friendship_status.is_muting_reel.
+
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `media_id` | string | Yes | Media ID (`pk`), for example `3776832898280228145` |

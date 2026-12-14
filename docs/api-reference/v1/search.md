@@ -403,6 +403,8 @@ Search hashtags through Instagram's top search.
 
 Resolve a share link of a reel.
 
+Works for reel (clips) only
+
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `url` | string | Yes | Instagram share link |

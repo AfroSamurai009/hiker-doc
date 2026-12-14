@@ -3198,6 +3198,8 @@ If speed is crucial, it's more efficient to use the by/id endpoint for quicker r
 
 Accounts Instagram suggests next to a profile.
 
+expand_suggestion=True for more detailed response
+
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `user_id` | string | Yes | User ID (`pk`), for example `787132` |

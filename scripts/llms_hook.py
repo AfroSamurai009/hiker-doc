@@ -38,6 +38,8 @@ ATTR_LIST = re.compile(r"\s*\{:? ?(?:[#.][\w-]+|target=|rel=|data-)[^{}\n]*\}")
 EXAMPLES = re.compile(r"<details data-search-exclude>.*?</details>\n*", re.DOTALL)
 TAGS = re.compile(r"</?(?:span|del|small|div)[^>]*>")
 LINK = re.compile(r"\]\((?!https?:|mailto:|#)([^)\s#]*)(#[^)\s]*)?\)")
+# A link to a heading of the same page: "](#get-sysbalance)"
+FRAGMENT = re.compile(r"\]\((#[^)\s]*)\)")
 
 
 def on_files(files, config):
@@ -137,6 +139,9 @@ def _clean(markdown, page, urls):
                 continue
             line = TAGS.sub("", ATTR_LIST.sub("", line))
             line = LINK.sub(absolute, line)
+            # Heading ids are stripped above, so a bare "#anchor" would point
+            # nowhere in this file: send it to the page on the site instead.
+            line = FRAGMENT.sub(rf"]({page.canonical_url}\1)", line)
         lines.append(line.rstrip())
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
