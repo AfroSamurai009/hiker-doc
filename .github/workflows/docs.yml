@@ -49,17 +49,21 @@ jobs:
         run: uvx --with-requirements docs/requirements.txt mkdocs build --strict
       - name: Add the response headers
         run: cp cloudflare/_headers site/_headers
+      - name: Is this still the newest commit of master
+        id: newest
+        # Runs of two merges can finish out of order. An older run that gets
+        # here late must not put its older site over the newer one.
+        run: |
+          head="$(git ls-remote origin refs/heads/master | cut -f1)"
+          [ -n "$head" ] || { echo "could not read master from the repository"; exit 1; }
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo "publish=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "master is at $head, this run built $GITHUB_SHA: the newer run publishes"
+          fi
       - name: Publish to Cloudflare
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.CLOUDFLARE_API_TOKEN != '' && steps.newest.outputs.publish == 'yes'
         run: npx --yes wrangler@4.173.1 deploy
       - name: The published site answers
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: |
-          for path in "" "getting-started/quick-start/" "sitemap.xml"; do
-            curl --fail --silent --show-error --retry 5 --retry-delay 5 \
-              --retry-all-errors --output /dev/null "${DOCS_SITE_URL}${path}"
-            echo "OK ${DOCS_SITE_URL}${path}"
-          done
-          curl --fail --silent --show-error "${DOCS_SITE_URL}" \
-            | grep -q '<link rel="canonical" href="https://hikerapi.com/docs/">'
-          echo "OK canonical"
+        if: env.CLOUDFLARE_API_TOKEN != '' && steps.newest.outputs.publish == 'yes'
+        run: sh scripts/check_published.sh "$DOCS_SITE_URL"

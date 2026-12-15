@@ -99,9 +99,11 @@ Two places build `master`:
 
 The `deploy` job builds the site with `DOCS_SITE_URL=https://hikerapi.com/docs/` and
 uploads `./site` with Wrangler. `wrangler.toml` holds the setup: Cloudflare serves the
-files on two routes, `hikerapi.com/docs` and `hikerapi.com/docs/*`, and every other
-address of hikerapi.com still goes to the site's own server. `cloudflare/_headers`
-holds the response headers.
+files on one route, `hikerapi.com/docs*`, and every other address of hikerapi.com
+still goes to the site's own server. `cloudflare/_headers` holds the response headers.
+After the upload `scripts/check_published.sh` opens the published pages and fails the
+job if they do not answer. A run that is no longer the newest commit of `master`
+publishes nothing.
 
 The job needs two repository secrets:
 
@@ -123,11 +125,13 @@ DOCS_SITE_URL=https://hikerapi.com/docs/ \
   uvx --with-requirements docs/requirements.txt mkdocs build --strict
 cp cloudflare/_headers site/_headers
 npx wrangler@4.173.1 dev    # http://localhost:8787/docs/
+sh scripts/check_published.sh http://localhost:8787/docs/ https://hikerapi.com/docs/
 ```
 
-To undo a bad release, `npx wrangler@4.173.1 rollback` returns to the previous
-upload. `npx wrangler@4.173.1 delete` removes the docs from hikerapi.com together
-with the two routes.
+To undo a bad release, revert the commit: the next run publishes the site without
+it. `npx wrangler@4.173.1 rollback` returns to the previous upload at once.
+`npx wrangler@4.173.1 delete` removes the docs from hikerapi.com together with
+the route.
 
 ## File structure
 
@@ -157,6 +161,7 @@ scripts/
   fetch_responses.py          # Caches real API responses for the examples
   check_examples.py           # Checks examples, descriptions, endpoint names
   check_canonical.py          # Checks canonical links and the sitemap
+  check_published.sh          # Opens the published site after an upload
   endpoint_count_hook.py      # Build hook: {{ endpoint_count }} = live endpoints
   llms_hook.py                # Build hook: llms.txt and llms-full.txt
 ```

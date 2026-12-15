@@ -4,12 +4,15 @@
 name = "hikerapi-docs"
 compatibility_date = "2026-12-01"
 
-# Only these two addresses reach the files; the rest of hikerapi.com keeps
-# going to the site's own server. One pattern "docs*" would also catch
-# /docsomething, hence two.
+# Only addresses that start with /docs reach the files; the rest of
+# hikerapi.com keeps going to the site's own server.
+# The pattern ends with "*" right after "docs" on purpose. Cloudflare matches
+# the query string too, so an exact "hikerapi.com/docs" would miss
+# /docs?utm_source=email and send it to the site, which has no such page.
+# The price: any address that starts with /docs (say /docsomething) comes here
+# and gets an empty 404. Do not give the site a page with such an address.
 routes = [
-  { pattern = "hikerapi.com/docs", zone_name = "hikerapi.com" },
-  { pattern = "hikerapi.com/docs/*", zone_name = "hikerapi.com" },
+  { pattern = "hikerapi.com/docs*", zone_name = "hikerapi.com" },
 ]
 
 # No second copy of the site on a workers.dev address.
