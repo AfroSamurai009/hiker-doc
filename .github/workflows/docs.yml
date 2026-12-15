@@ -34,8 +34,13 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
+    # One upload at a time, and every run waits for its turn. Without
+    # "queue: max" only one run can wait: an older run that arrives late would
+    # push the newest one out of the queue and then publish nothing itself.
+    # (GitHub documents "queue"; actionlint 1.7 does not know the key yet.)
     concurrency:
       group: deploy-docs
+      queue: max
       cancel-in-progress: false
     env:
       DOCS_SITE_URL: https://hikerapi.com/docs/
