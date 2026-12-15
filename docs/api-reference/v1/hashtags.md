@@ -1,21 +1,27 @@
-# Hashtag Endpoints
-
-Get hashtag info, top and recent media.
-
-!!! info "Authentication & errors"
-    All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
-
-**Endpoints:** [`/v1/hashtag/by/name`](#get-v1hashtagbyname)
-
+---
+title: "Hashtags endpoints (REST v1)"
+description: "Get a hashtag by name: its ID and media count."
 ---
 
-### GET /v1/hashtag/by/name
+# Hashtags endpoints (REST v1)
 
-Get hashtag object by name. Returns a Hashtag object.
+Get a hashtag by name: its ID and media count.
+
+Every endpoint is a `GET` request with your key in the `x-access-key` header ([Authentication](../../getting-started/authentication.md)) and answers with JSON. Errors are listed in [Response codes](../response-codes.md).
+
+| Endpoint | What it does |
+|----------|--------------|
+| [`/v1/hashtag/by/name`](#get-v1hashtagbyname) | Hashtag by name: ID and number of posts |
+
+## <span class="http-method">GET</span> `/v1/hashtag/by/name` { #get-v1hashtagbyname .endpoint data-toc-label="/v1/hashtag/by/name" }
+
+Hashtag by name: ID and number of posts.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `name` | string | Yes | Please make sure to use a clean hashtag without any special symbols. **Good one**: love, sea, dog, 공구 **Bad one**: #dog, sea_., tanjung.., #공구. |
+
+**Returns** a [`Hashtag`](../objects.md#hashtag) object.
 
 === "curl"
 
@@ -24,7 +30,7 @@ Get hashtag object by name. Returns a Hashtag object.
       "https://api.hikerapi.com/v1/hashtag/by/name?name=love"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -33,7 +39,7 @@ Get hashtag object by name. Returns a Hashtag object.
     result = cl.hashtag_by_name_v1(name="love")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -42,7 +48,9 @@ Get hashtag object by name. Returns a Hashtag object.
         "https://api.hikerapi.com/v1/hashtag/by/name",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"name": "love"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -53,10 +61,13 @@ Get hashtag object by name. Returns a Hashtag object.
       "https://api.hikerapi.com/v1/hashtag/by/name?name=love",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Hashtags/hashtag_by_name_v1_hashtag_by_name_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -71,47 +82,45 @@ Get hashtag object by name. Returns a Hashtag object.
 
 </details>
 
----
-
 ## Deprecated endpoints
 
-These endpoints are deprecated — use the recommended alternatives. Retired ones respond with **410 Gone** and are never charged (see [Response Codes](../response-codes.md)); the rest still work but will be removed in a future version.
+Use the alternative named for each endpoint. Retired endpoints answer **410 Gone** and are never charged, see [Response codes](../response-codes.md). The rest still work and will be removed in a future version.
 
-### ~~GET /v1/hashtag/medias/clips~~
-
-!!! warning
-    Gone: use /g2/hashtag/medias (reels and posts)
-
-### ~~GET /v1/hashtag/medias/clips/chunk~~
+### <del><span class="http-method">GET</span> `/v1/hashtag/medias/top/chunk`</del> { #get-v1hashtagmediastopchunk .endpoint data-toc-label="/v1/hashtag/medias/top/chunk" }
 
 !!! warning
-    Gone: use /g2/hashtag/medias (reels and posts)
+    Gone: use [`/g2/hashtag/medias`](../gql/index.md#get-g2hashtagmedias)
 
-### ~~GET /v1/hashtag/medias/recent~~
+### <del><span class="http-method">GET</span> `/v1/hashtag/medias/clips`</del> { #get-v1hashtagmediasclips .endpoint data-toc-label="/v1/hashtag/medias/clips" }
+
+!!! warning
+    Gone: use [`/g2/hashtag/medias`](../gql/index.md#get-g2hashtagmedias) (reels and posts)
+
+### <del><span class="http-method">GET</span> `/v1/hashtag/medias/clips/chunk`</del> { #get-v1hashtagmediasclipschunk .endpoint data-toc-label="/v1/hashtag/medias/clips/chunk" }
+
+!!! warning
+    Gone: use [`/g2/hashtag/medias`](../gql/index.md#get-g2hashtagmedias) (reels and posts)
+
+### <del><span class="http-method">GET</span> `/v1/hashtag/medias/recent`</del> { #get-v1hashtagmediasrecent .endpoint data-toc-label="/v1/hashtag/medias/recent" }
 
 !!! warning
     Gone: Instagram closed the recent tab, no replacement
 
-### ~~GET /v1/hashtag/medias/recent/chunk~~
+### <del><span class="http-method">GET</span> `/v1/hashtag/medias/recent/chunk`</del> { #get-v1hashtagmediasrecentchunk .endpoint data-toc-label="/v1/hashtag/medias/recent/chunk" }
 
 !!! warning
     Gone: Instagram closed the recent tab, no replacement
 
-### ~~GET /v1/hashtag/medias/top~~
+### <del><span class="http-method">GET</span> `/v1/hashtag/medias/top`</del> { #get-v1hashtagmediastop .endpoint data-toc-label="/v1/hashtag/medias/top" }
 
 !!! warning
-    Gone: use /g2/hashtag/medias
+    Gone: use [`/g2/hashtag/medias`](../gql/index.md#get-g2hashtagmedias)
 
-### ~~GET /v1/hashtag/medias/top/chunk~~
-
-!!! warning
-    Gone: use /g2/hashtag/medias
-
-### ~~GET /v1/hashtag/medias/top/recent/chunk~~
+### <del><span class="http-method">GET</span> `/v1/hashtag/medias/top/recent/chunk`</del> { #get-v1hashtagmediastoprecentchunk .endpoint data-toc-label="/v1/hashtag/medias/top/recent/chunk" }
 
 !!! warning
     Gone: Instagram closed the recent tab, no replacement
 
 ---
 
-**Ready to integrate?** First 100 requests free — [Get your API key →](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v1-hashtags){ target=_blank }
+New to HikerAPI? [Get an API key](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v1-hashtags){ target=_blank } with 100 free requests.

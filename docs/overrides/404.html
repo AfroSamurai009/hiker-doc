@@ -1,0 +1,17 @@
+{% extends "main.html" %}
+
+{#- Read the Docs serves this page for every unknown address, at any depth,
+    so its links are absolute: built from site_url, not relative. -#}
+{% block content %}
+  <h1>This page does not exist</h1>
+  <p>
+    The address may be mistyped, or the page was moved when the docs were
+    reorganised. Search in the bar above, or start from one of these:
+  </p>
+  <ul>
+    <li><a href="{{ config.site_url }}">Home</a></li>
+    <li><a href="{{ config.site_url }}getting-started/quick-start/">Quick start</a>: the first call in a minute</li>
+    <li><a href="{{ config.site_url }}api-reference/">API reference</a>: every endpoint, by task</li>
+    <li><a href="{{ config.site_url }}support/contacts/">Support</a>: tell us about a broken link</li>
+  </ul>
+{% endblock %}

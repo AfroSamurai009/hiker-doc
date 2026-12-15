@@ -1,0 +1,26 @@
+name: docs
+
+# Read the Docs publishes master as it is. These checks run before that, on
+# the pull request: a broken link, a dead anchor or an example that calls a
+# method the SDK does not have fails here and never reaches the site.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build the site, warnings are errors
+        run: uvx --with-requirements docs/requirements.txt mkdocs build --strict
+      - name: Canonical links follow the address the site is built for
+        run: uvx --with-requirements docs/requirements.txt python scripts/check_canonical.py
+      - name: Examples call real SDK methods and live endpoints
+        run: uvx --with hikerapi python scripts/check_examples.py

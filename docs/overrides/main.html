@@ -1,18 +1,43 @@
 {% extends "base.html" %}
 
+{#- The home page is the one most likely to be shared and searched for:
+    give it a title that says what the product is. -#}
+{% block htmltitle %}
+  {% if page and page.is_homepage %}
+    <title>HikerAPI documentation: Instagram data API for developers</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
+{#- Link previews in chats and social networks. One static image for every
+    page: per-page images need the social plugin and its system libraries. -#}
+{% block extrahead %}
+  {{ super() }}
+  {% if page %}
+    {% set og_title = page.meta.title if page.meta and page.meta.title else page.title %}
+    {% set og_description = page.meta.description if page.meta and page.meta.description else config.site_description %}
+    {% if page.is_homepage %}
+      {% set og_title = "HikerAPI documentation: Instagram data API for developers" %}
+    {% endif %}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ config.site_name | e }}">
+    <meta property="og:title" content="{{ og_title | striptags | e }}">
+    <meta property="og:description" content="{{ og_description | e }}">
+    {% if page.canonical_url %}
+      <meta property="og:url" content="{{ page.canonical_url | e }}">
+    {% endif %}
+    {% if config.site_url %}
+      <meta property="og:image" content="{{ config.site_url | e }}assets/og.png">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+      <meta property="og:image:alt" content="HikerAPI documentation: Instagram data API">
+    {% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
+{% endblock %}
+
 {% block announce %}
-<style>
-  .announce-cta {
-    color: inherit;
-    font-weight: 600;
-    border-bottom: 1px solid currentColor;
-  }
-  .announce-cta:hover {
-    opacity: 0.8;
-  }
-</style>
-Get 100 free requests —
-<a href="https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=banner" target="_blank" class="announce-cta">
-  Start your free trial &rarr;
-</a>
+New accounts get 100 free requests.
+<a href="https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=banner" target="_blank" rel="noopener">Get an API key</a>
 {% endblock %}

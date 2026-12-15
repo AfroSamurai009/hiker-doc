@@ -1,15 +1,23 @@
-# Shop Endpoints
-
-Instagram Shop: seller info, storefront collections and products.
-
-!!! info "Authentication & errors"
-    All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
-
-**Endpoints:** [`/v1/shop/about`](#get-v1shopabout) | [`/v1/shop/products/by_collection/chunk`](#get-v1shopproductsby_collectionchunk) | [`/v1/shop/storefront`](#get-v1shopstorefront)
-
+---
+title: "Shop endpoints (REST v1)"
+description: "Instagram Shop data: seller details, storefront collections and the products of a collection."
 ---
 
-### GET /v1/shop/about
+# Shop endpoints (REST v1)
+
+Instagram Shop data: seller details, storefront collections and the products of a collection.
+
+Every endpoint is a `GET` request with your key in the `x-access-key` header ([Authentication](../../getting-started/authentication.md)) and answers with JSON. Errors are listed in [Response codes](../response-codes.md).
+
+| Endpoint | What it does |
+|----------|--------------|
+| [`/v1/shop/about`](#get-v1shopabout) | "About this shop": seller name, address, contacts |
+| [`/v1/shop/products/by_collection/chunk`](#get-v1shopproductsby_collectionchunk) | Products of a shop collection, one page per call |
+| [`/v1/shop/storefront`](#get-v1shopstorefront) | Shop of an account: collections and first products |
+
+## <span class="http-method">GET</span> `/v1/shop/about` { #get-v1shopabout .endpoint data-toc-label="/v1/shop/about" }
+
+"About this shop": seller name, address, contacts.
 
 Get "About this shop": seller name, address, contacts, privacy policy
 
@@ -18,7 +26,9 @@ Get "About this shop": seller name, address, contacts, privacy policy
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `user_id` | string | Yes | User Id |
+| `user_id` | string | Yes | User ID (`pk`), for example `787132` |
+
+**Returns** a [`ShopInfo`](../objects.md#shopinfo) object.
 
 === "curl"
 
@@ -27,7 +37,7 @@ Get "About this shop": seller name, address, contacts, privacy policy
       "https://api.hikerapi.com/v1/shop/about?user_id=254591602"
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -36,7 +46,9 @@ Get "About this shop": seller name, address, contacts, privacy policy
         "https://api.hikerapi.com/v1/shop/about",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"user_id": "254591602"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -47,33 +59,40 @@ Get "About this shop": seller name, address, contacts, privacy policy
       "https://api.hikerapi.com/v1/shop/about?user_id=254591602",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
----
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Shop/shop_about_v1_shop_about_get){ .explorer-link target=_blank rel=noopener }
 
-### GET /v1/shop/products/by_collection/chunk
+## <span class="http-method">GET</span> `/v1/shop/products/by_collection/chunk` { #get-v1shopproductsby_collectionchunk .endpoint data-toc-label="/v1/shop/products/by_collection/chunk" }
 
-Get a chunk of products of a shop collection
+Products of a shop collection, one page per call.
 
 `encoded_collection_id` comes from `collections[]` of
-`/v1/shop/storefront`. The Instagram pagination payload is ~10 KB, too
+[`/v1/shop/storefront`](#get-v1shopstorefront). The Instagram pagination payload is ~10 KB, too
 long for a query string, so it is kept server-side and the client gets an
 opaque 64-char `cursor` that lives 24 hours.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `encoded_collection_id` | string | Yes | Encoded Collection Id |
+| `encoded_collection_id` | string | Yes | Collection ID from `collections[]` of `/v1/shop/storefront` |
 | `cursor` | string | No | Use value of the second element of the previous response. The cursor is valid for 24 hours. |
+
+**Pagination:** the cursor of the next page is the second item of the response array. Pass it as `cursor`. An empty value means it was the last page.
+
+**Returns** an array of two items: the list of [`ShopProduct`](../objects.md#shopproduct) objects, then the cursor for the next page (string or null).
 
 === "curl"
 
     ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/shop/products/by_collection/chunk?encoded_collection_id=all_products:630954291743565:254591602"
+    curl -G -H "x-access-key: YOUR_TOKEN" \
+      --data-urlencode "encoded_collection_id=all_products:630954291743565:254591602" \
+      "https://api.hikerapi.com/v1/shop/products/by_collection/chunk"
+    # Next page: add cursor=... from the previous response
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -82,21 +101,29 @@ opaque 64-char `cursor` that lives 24 hours.
         "https://api.hikerapi.com/v1/shop/products/by_collection/chunk",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"encoded_collection_id": "all_products:630954291743565:254591602"},
+        timeout=30,
     )
+    # Next page: add "cursor": "..." to params
+    response.raise_for_status()
     print(response.json())
     ```
 
 === "JavaScript"
 
     ```javascript
+    const query = new URLSearchParams({ encoded_collection_id: "all_products:630954291743565:254591602" });
     const response = await fetch(
-      "https://api.hikerapi.com/v1/shop/products/by_collection/chunk?encoded_collection_id=all_products:630954291743565:254591602",
+      `https://api.hikerapi.com/v1/shop/products/by_collection/chunk?${query}`,
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
+    // Next page: add cursor=... to the query
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Shop/shop_products_by_collection_chunk_v1_shop_products_by_collection_chunk_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -160,13 +187,11 @@ opaque 64-char `cursor` that lives 24 hours.
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/shop/storefront` { #get-v1shopstorefront .endpoint data-toc-label="/v1/shop/storefront" }
 
-### GET /v1/shop/storefront
+Shop of an account: collections and first products.
 
-Get shop storefront: merchant ids, collections and first-screen products
-
-A shop exists when `/v2/user/by/username` returns
+A shop exists when [`/v2/user/by/username`](../v2/user.md#get-v2userbyusername) returns
 `seller_shoppable_feed_type == "mini_shop_wave_2"`; an account without a
 shop answers 404 `ShopNotFound`. Use `encoded_collection_id` from
 `collections[]` to page through products. A storefront made of curated
@@ -174,7 +199,9 @@ collections only can return an empty `products[]` — that is not an error.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `user_id` | string | Yes | User Id |
+| `user_id` | string | Yes | User ID (`pk`), for example `787132` |
+
+**Returns** a [`ShopStorefront`](../objects.md#shopstorefront) object.
 
 === "curl"
 
@@ -183,7 +210,7 @@ collections only can return an empty `products[]` — that is not an error.
       "https://api.hikerapi.com/v1/shop/storefront?user_id=254591602"
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -192,7 +219,9 @@ collections only can return an empty `products[]` — that is not an error.
         "https://api.hikerapi.com/v1/shop/storefront",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"user_id": "254591602"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -203,10 +232,13 @@ collections only can return an empty `products[]` — that is not an error.
       "https://api.hikerapi.com/v1/shop/storefront?user_id=254591602",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Shop/shop_storefront_v1_shop_storefront_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -288,4 +320,4 @@ collections only can return an empty `products[]` — that is not an error.
 
 ---
 
-**Ready to integrate?** First 100 requests free — [Get your API key →](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v1-shop){ target=_blank }
+New to HikerAPI? [Get an API key](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v1-shop){ target=_blank } with 100 free requests.

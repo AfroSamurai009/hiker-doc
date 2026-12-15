@@ -1,19 +1,409 @@
-.cta-box {
-  background: var(--md-primary-fg-color--light);
-  padding: 1.5rem 2rem;
-  border-radius: 0.5rem;
-  text-align: center;
-  margin: 2rem 0;
+/* HikerAPI docs: the colours and type of hikerapi.com on Material for MkDocs.
+   Blue for the header, links and actions; ink for text and the code panel;
+   yellow once, for the announcement bar. No third-party fonts. */
+
+:root {
+  --hk-blue: #335eea;
+  --hk-blue-deep: #1f44c4;
+  --hk-ink: #161c2d;
+  --hk-yellow: #fad776;
+  --md-text-font: "SF Pro Display", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --md-code-font: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
 }
 
-[data-md-color-scheme="slate"] .cta-box {
-  background: var(--md-default-fg-color--lightest);
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--hk-blue);
+  --md-primary-fg-color--light: #5c7ff0;
+  --md-primary-fg-color--dark: var(--hk-blue-deep);
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, 0.78);
+  --md-accent-fg-color: var(--hk-blue-deep);
+  --md-accent-fg-color--transparent: rgba(51, 94, 234, 0.1);
+  --md-accent-bg-color: #fff;
+  --md-default-fg-color: var(--hk-ink);
+  --md-default-fg-color--light: #506690;
+  --md-typeset-a-color: #2a4fd0;
+  --md-code-fg-color: #1c2d41;
+  --md-code-bg-color: #f1f4f8;
+  --md-footer-bg-color: var(--hk-ink);
+  --md-footer-bg-color--dark: #10141f;
+  --hk-line: #d9e2ef;
+  --hk-badge-bg: #e3eafd;
+  --hk-badge-fg: var(--hk-blue-deep);
 }
 
-.stat-number {
-  display: block;
-  font-size: 2.5rem;
+[data-md-color-scheme="slate"] {
+  --md-hue: 225;
+  --md-primary-fg-color: #1b2440;
+  --md-primary-fg-color--light: #2a3761;
+  --md-primary-fg-color--dark: #131a30;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, 0.78);
+  --md-accent-fg-color: #c1cef9;
+  --md-accent-fg-color--transparent: rgba(143, 168, 247, 0.12);
+  --md-accent-bg-color: var(--hk-ink);
+  --md-typeset-a-color: #8fa8f7;
+  --md-footer-bg-color: #10141f;
+  --md-footer-bg-color--dark: #0b0e16;
+  --hk-line: #323b54;
+  --hk-badge-bg: #26335c;
+  --hk-badge-fg: #c1cef9;
+}
+
+/* ── Type ─────────────────────────────────────────────────────── */
+
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+  font-size: 2rem;
   font-weight: 700;
-  color: var(--md-primary-fg-color);
-  line-height: 1.2;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 0.9em;
+}
+
+.md-typeset h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin-top: 2.2em;
+}
+
+.md-typeset h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.md-header__title {
+  font-weight: 700;
+}
+
+.md-header__button.md-logo img {
+  height: 1.4rem;
+  width: 1.4rem;
+}
+
+/* ── Announcement bar ─────────────────────────────────────────── */
+
+.md-banner {
+  background: var(--hk-yellow);
+  color: var(--hk-ink);
+}
+
+.md-banner a,
+.md-banner a:hover,
+.md-banner a:focus {
+  color: var(--hk-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.md-banner .md-banner__button {
+  color: var(--hk-ink);
+}
+
+/* ── Keyboard focus ───────────────────────────────────────────── */
+
+.md-typeset a:focus-visible,
+.md-typeset summary:focus-visible,
+.md-nav__link:focus-visible,
+.md-tabs__link:focus-visible,
+.md-banner a:focus-visible {
+  border-radius: 0.15rem;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────── */
+
+.md-typeset .md-button {
+  border-radius: 0.35rem;
+  border-width: 1px;
+  font-weight: 600;
+  padding: 0.55em 1.3em;
+}
+
+.md-typeset .md-button--primary {
+  background: var(--hk-blue);
+  border-color: var(--hk-blue);
+  color: #fff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+  border-color: currentColor;
+  color: var(--md-typeset-a-color);
+}
+
+[data-md-color-scheme="slate"]
+  .md-typeset
+  .md-button:not(.md-button--primary):hover,
+[data-md-color-scheme="slate"]
+  .md-typeset
+  .md-button:not(.md-button--primary):focus {
+  background: var(--md-accent-fg-color);
+  border-color: var(--md-accent-fg-color);
+  color: var(--hk-ink);
+}
+
+.md-typeset .md-button--primary:hover,
+.md-typeset .md-button--primary:focus {
+  background: var(--hk-blue-deep);
+  border-color: var(--hk-blue-deep);
+  color: #fff;
+}
+
+/* ── Tables ───────────────────────────────────────────────────── */
+
+.md-typeset table:not([class]) {
+  border: 1px solid var(--hk-line);
+  border-radius: 0.4rem;
+  box-shadow: none;
+  font-size: 0.72rem;
+}
+
+.md-typeset table:not([class]) th {
+  background: var(--md-code-bg-color);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.md-typeset table:not([class]) td {
+  border-top-color: var(--hk-line);
+}
+
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}
+
+/* On a phone the last column, usually the description, keeps a readable
+   width and the table scrolls sideways instead of squeezing it. */
+.md-typeset table:not([class]) td:last-child {
+  min-width: 9rem;
+}
+
+/* Parameter tables have three short columns before the description. */
+.md-typeset table:not([class]) td:nth-child(n + 4):last-child {
+  min-width: 15rem;
+}
+
+/* ── Reference: one endpoint ──────────────────────────────────── */
+
+.md-typeset .endpoint {
+  align-items: center;
+  border-top: 1px solid var(--hk-line);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 1.05rem;
+  gap: 0.2rem 0.55rem;
+  letter-spacing: 0;
+  margin-top: 2.6rem;
+  padding-top: 1.6rem;
+}
+
+.md-typeset .endpoint code {
+  background: none;
+  font-size: 1em;
+  font-weight: 600;
+  padding: 0;
+  word-break: break-word;
+}
+
+.md-typeset .endpoint del {
+  align-items: center;
+  color: var(--md-default-fg-color--light);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.55rem;
+}
+
+.md-typeset h3.endpoint {
+  font-size: 0.9rem;
+  margin-top: 1.6rem;
+  padding-top: 1.1rem;
+}
+
+.md-typeset .http-method {
+  background: var(--hk-badge-bg);
+  border-radius: 0.25rem;
+  color: var(--hk-badge-fg);
+  font-family: var(--md-code-font);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.34rem 0.45rem;
+}
+
+.md-typeset del .http-method {
+  background: var(--md-code-bg-color);
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .explorer-link {
+  align-items: center;
+  border: 1px solid var(--hk-line);
+  border-radius: 0.3rem;
+  display: inline-flex;
+  font-size: 0.72rem;
+  font-weight: 600;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.md-typeset .explorer-link:hover,
+.md-typeset .explorer-link:focus {
+  border-color: currentColor;
+}
+
+/* Marks a link that leaves the docs and opens in a new tab. */
+.md-typeset .explorer-link::after {
+  background: currentColor;
+  content: "";
+  height: 0.85em;
+  mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2"/></svg>')
+    center / contain no-repeat;
+  width: 0.85em;
+}
+
+/* Example responses: a plain collapsed block, not a coloured callout.
+   It scrolls inside when opened. */
+.md-typeset details:not([class]) {
+  border: 1px solid var(--hk-line);
+  border-radius: 0.4rem;
+  box-shadow: none;
+  font-size: 0.72rem;
+}
+
+.md-typeset details:not([class]) > summary {
+  background: var(--md-code-bg-color);
+  font-weight: 600;
+  padding-left: 0.8rem;
+}
+
+.md-typeset details:not([class]) > summary::before {
+  display: none;
+}
+
+.md-typeset details pre > code {
+  max-height: 26rem;
+}
+
+/* ── Home page ────────────────────────────────────────────────── */
+
+.md-typeset .hero {
+  align-items: center;
+  display: grid;
+  gap: 2.5rem;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  margin: 1.5rem 0 3.5rem;
+}
+
+.md-typeset .hero h1 {
+  font-size: clamp(2.1rem, 5.2vw, 3.1rem);
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  margin: 0 0 1.1rem;
+}
+
+/* The permalink mark would wrap onto a line of its own under the title. */
+.md-typeset .hero h1 .headerlink {
+  display: none;
+}
+
+.md-typeset .hero__lead {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 32em;
+}
+
+.md-typeset .hero__actions p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.6rem 0 0.7rem;
+}
+
+.md-typeset .hero__note {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.72rem;
+  margin: 0;
+}
+
+/* The request and the answer it gets: dark in both colour schemes. */
+.md-typeset .hero__panel {
+  --md-code-bg-color: transparent;
+  --md-code-fg-color: #e6ebf5;
+  --md-code-hl-string-color: var(--hk-yellow);
+  --md-code-hl-number-color: #a9bcfb;
+  --md-code-hl-constant-color: #a9bcfb;
+  --md-code-hl-keyword-color: #a9bcfb;
+  --md-code-hl-name-color: #e6ebf5;
+  --md-code-hl-function-color: #e6ebf5;
+  --md-code-hl-punctuation-color: #8c98b3;
+  --md-code-hl-operator-color: #8c98b3;
+  --md-code-hl-variable-color: #e6ebf5;
+  --md-code-hl-special-color: #e6ebf5;
+  --md-code-hl-comment-color: #8c98b3;
+  --md-default-fg-color--light: #8c98b3;
+  --md-default-fg-color--lightest: rgba(255, 255, 255, 0.12);
+  background: var(--hk-ink);
+  border-radius: 0.6rem;
+  color: #e6ebf5;
+  padding: 0.5rem 0.4rem 0.4rem;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .hero__panel {
+  background: #10141f;
+  border: 1px solid var(--hk-line);
+}
+
+.md-typeset .hero__panel .highlight {
+  margin: 0;
+}
+
+.md-typeset .hero__panel .highlight span.filename {
+  background: transparent;
+  border: 0;
+  color: #8c98b3;
+  font-size: 0.68rem;
+  font-weight: 600;
+  margin: 0;
+  padding: 0.5rem 1.1765em 0;
+}
+
+.md-typeset .hero__panel pre {
+  margin: 0;
+}
+
+.md-typeset .hero__panel pre > code {
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.md-typeset .hero__panel .md-code__nav {
+  background: transparent;
+}
+
+.md-typeset .hero__panel .md-code__button {
+  color: #8c98b3;
+}
+
+@media screen and (max-width: 59.9844em) {
+  .md-typeset .hero {
+    gap: 1.6rem;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

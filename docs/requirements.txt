@@ -1,1 +1,2 @@
-mkdocs-material>=9.5
+# Pinned: Read the Docs installs exactly what was tested. Raise it on purpose.
+mkdocs-material==9.8.2

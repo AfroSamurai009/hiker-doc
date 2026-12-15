@@ -161,6 +161,8 @@ cython_debug/
 
 # Screenshots and temp images
 *.png
+# ...but the images the site itself uses are committed
+!docs/assets/*.png
 
 # Internal work artifacts
 pm-sync.md

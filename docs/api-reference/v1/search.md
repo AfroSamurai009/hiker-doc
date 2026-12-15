@@ -1,185 +1,33 @@
-# Search Endpoints
-
-Search users, hashtags, locations, and music.
-
-!!! info "Authentication & errors"
-    All endpoints require `x-access-key` header. See [Authentication](../../getting-started/authentication.md). Error responses: [Response Codes](../response-codes.md).
-
-**Endpoints:** [`/v1/fbsearch/places`](#get-v1fbsearchplaces) | [`/v1/fbsearch/topsearch/hashtags`](#get-v1fbsearchtopsearchhashtags) | [`/v1/search/hashtags`](#get-v1searchhashtags) | [`/v1/search/music`](#get-v1searchmusic) | [`/v1/search/users`](#get-v1searchusers) | [`/v1/share/by/code`](#get-v1sharebycode) | [`/v1/share/by/url`](#get-v1sharebyurl) | [`/v1/share/reel/by/url`](#get-v1sharereelbyurl)
-
+---
+title: "Search endpoints (REST v1)"
+description: "Search users, hashtags and music, and resolve Instagram share links to the story, highlight or reel behind them."
 ---
 
-### GET /v1/fbsearch/places
+# Search endpoints (REST v1)
 
-Search locations. Returns a list of matching results.
+Search users, hashtags and music, and resolve Instagram share links to the story, highlight or reel behind them.
+
+Every endpoint is a `GET` request with your key in the `x-access-key` header ([Authentication](../../getting-started/authentication.md)) and answers with JSON. Errors are listed in [Response codes](../response-codes.md).
+
+| Endpoint | What it does |
+|----------|--------------|
+| [`/v1/search/hashtags`](#get-v1searchhashtags) | Search hashtags by keyword |
+| [`/v1/search/users`](#get-v1searchusers) | Search accounts by keyword |
+| [`/v1/search/music`](#get-v1searchmusic) | Search audio tracks by keyword |
+| [`/v1/fbsearch/topsearch/hashtags`](#get-v1fbsearchtopsearchhashtags) | Search hashtags through Instagram's top search |
+| [`/v1/share/reel/by/url`](#get-v1sharereelbyurl) | Resolve a share link of a reel |
+| [`/v1/share/by/code`](#get-v1sharebycode) | Resolve the code of a story or highlight share link |
+| [`/v1/share/by/url`](#get-v1sharebyurl) | Resolve a story or highlight share link to its ID |
+
+## <span class="http-method">GET</span> `/v1/search/hashtags` { #get-v1searchhashtags .endpoint data-toc-label="/v1/search/hashtags" }
+
+Search hashtags by keyword.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `query` | string | Yes | Query |
-| `lat` | number | No | Lat |
-| `lng` | number | No | Lng |
+| `query` | string | Yes | Text to search for |
 
-=== "curl"
-
-    ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/fbsearch/places?query=natgeo"
-    ```
-
-=== "Python"
-
-    ```python
-    from hikerapi import Client
-
-    cl = Client(token="YOUR_TOKEN")
-    result = cl.fbsearch_places_v1(query="natgeo")
-    ```
-
-=== "Python (requests)"
-
-    ```python
-    import requests
-
-    response = requests.get(
-        "https://api.hikerapi.com/v1/fbsearch/places",
-        headers={"x-access-key": "YOUR_TOKEN"},
-        params={"query": "natgeo"},
-    )
-    print(response.json())
-    ```
-
-=== "JavaScript"
-
-    ```javascript
-    const response = await fetch(
-      "https://api.hikerapi.com/v1/fbsearch/places?query=natgeo",
-      { headers: { "x-access-key": "YOUR_TOKEN" } }
-    );
-    const data = await response.json();
-    ```
-
-<details>
-<summary>Example response</summary>
-
-```json
-[
-  {
-    "pk": 252923412072688,
-    "name": "NatGeo Roof Deck",
-    "phone": "",
-    "website": "",
-    "category": "",
-    "hours": {},
-    "address": "161 6th Ave",
-    "city": "",
-    "zip": null,
-    "lng": -74.004295349121,
-    "lat": 40.725898742676,
-    "external_id": "252923412072688",
-    "external_id_source": "facebook_places"
-  },
-  {
-    "pk": 617882014,
-    "name": "أسرار Nat Geo",
-    "phone": "",
-    "website": "",
-    "category": "",
-    "hours": {},
-    "address": "625 Union St",
-    "city": "",
-    "zip": null,
-    "lng": -73.98444,
-    "lat": 40.67817,
-    "external_id": "219266724863910",
-    "external_id_source": "facebook_places"
-  },
-  {
-    "pk": 103142692753506,
-    "name": "NatGeo Fish",
-    "phone": "",
-    "website": "",
-    "category": "",
-    "hours": {},
-    "address": "8593 Fawn St. Brooklyn",
-    "city": "",
-    "zip": null,
-    "lng": -73.89254,
-    "lat": 40.66595,
-    "external_id": "103142692753506",
-    "external_id_source": "facebook_places"
-  }
-]
-```
-
-</details>
-
----
-
-### GET /v1/fbsearch/topsearch/hashtags
-
-Search hashtags via topsearch. Returns a list of matching results.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `query` | string | Yes | Query |
-
-=== "curl"
-
-    ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/fbsearch/topsearch/hashtags?query=love"
-    ```
-
-=== "Python"
-
-    ```python
-    from hikerapi import Client
-
-    cl = Client(token="YOUR_TOKEN")
-    result = cl.fbsearch_topsearch_hashtags_v1(query="love")
-    ```
-
-=== "Python (requests)"
-
-    ```python
-    import requests
-
-    response = requests.get(
-        "https://api.hikerapi.com/v1/fbsearch/topsearch/hashtags",
-        headers={"x-access-key": "YOUR_TOKEN"},
-        params={"query": "love"},
-    )
-    print(response.json())
-    ```
-
-=== "JavaScript"
-
-    ```javascript
-    const response = await fetch(
-      "https://api.hikerapi.com/v1/fbsearch/topsearch/hashtags?query=love",
-      { headers: { "x-access-key": "YOUR_TOKEN" } }
-    );
-    const data = await response.json();
-    ```
-
-<details>
-<summary>Example response</summary>
-
-```json
-[]
-```
-
-</details>
-
----
-
-### GET /v1/search/hashtags
-
-Search hashtags. Returns a list of matching results.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `query` | string | Yes | Query |
+**Returns** an array of [`Hashtag`](../objects.md#hashtag) objects.
 
 === "curl"
 
@@ -188,7 +36,7 @@ Search hashtags. Returns a list of matching results.
       "https://api.hikerapi.com/v1/search/hashtags?query=love"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -197,7 +45,7 @@ Search hashtags. Returns a list of matching results.
     result = cl.search_hashtags_v1(query="love")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -206,7 +54,9 @@ Search hashtags. Returns a list of matching results.
         "https://api.hikerapi.com/v1/search/hashtags",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"query": "love"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -217,10 +67,13 @@ Search hashtags. Returns a list of matching results.
       "https://api.hikerapi.com/v1/search/hashtags?query=love",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Search/search_hashtags_v1_search_hashtags_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -251,15 +104,111 @@ Search hashtags. Returns a list of matching results.
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/search/users` { #get-v1searchusers .endpoint data-toc-label="/v1/search/users" }
 
-### GET /v1/search/music
+Search accounts by keyword.
 
-Search music. Returns a list of matching results.
+It is recommended to use [`/v2/search/accounts`](../v2/search.md#get-v2searchaccounts) as this endpoint will soon be deprecated.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `query` | string | Yes | Query |
+| `query` | string | Yes | Text to search for |
+
+**Returns** an array of [`UserShort`](../objects.md#usershort) objects.
+
+=== "curl"
+
+    ```bash
+    curl -H "x-access-key: YOUR_TOKEN" \
+      "https://api.hikerapi.com/v1/search/users?query=natgeo"
+    ```
+
+=== "Python SDK"
+
+    ```python
+    from hikerapi import Client
+
+    cl = Client(token="YOUR_TOKEN")
+    result = cl.search_users_v1(query="natgeo")
+    ```
+
+=== "Python requests"
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://api.hikerapi.com/v1/search/users",
+        headers={"x-access-key": "YOUR_TOKEN"},
+        params={"query": "natgeo"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+    const response = await fetch(
+      "https://api.hikerapi.com/v1/search/users?query=natgeo",
+      { headers: { "x-access-key": "YOUR_TOKEN" } }
+    );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    ```
+
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Search/search_users_v1_search_users_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
+<summary>Example response</summary>
+
+```json
+[
+  {
+    "pk": 787132,
+    "id": "787132",
+    "username": "natgeo",
+    "full_name": "National Geographic",
+    "profile_pic_url": "https://scontent-jnb2-1.cdninstagram.com/...",
+    "profile_pic_url_hd": null,
+    "is_private": null,
+    "is_verified": null
+  },
+  {
+    "pk": 1934468093,
+    "id": "1934468093",
+    "username": "natgeo_africa",
+    "full_name": "Nat Geo Channel Africa",
+    "profile_pic_url": "https://scontent-jnb2-1.cdninstagram.com/...",
+    "profile_pic_url_hd": null,
+    "is_private": null,
+    "is_verified": null
+  },
+  {
+    "pk": 23947096,
+    "id": "23947096",
+    "username": "natgeotravel",
+    "full_name": "National Geographic Travel",
+    "profile_pic_url": "https://scontent-jnb2-1.cdninstagram.com/...",
+    "profile_pic_url_hd": null,
+    "is_private": null,
+    "is_verified": null
+  }
+]
+```
+
+</details>
+
+## <span class="http-method">GET</span> `/v1/search/music` { #get-v1searchmusic .endpoint data-toc-label="/v1/search/music" }
+
+Search audio tracks by keyword.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `query` | string | Yes | Text to search for |
+
+**Returns** an array of [`Track`](../objects.md#track) objects.
 
 === "curl"
 
@@ -268,7 +217,7 @@ Search music. Returns a list of matching results.
       "https://api.hikerapi.com/v1/search/music?query=natgeo"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -277,7 +226,7 @@ Search music. Returns a list of matching results.
     result = cl.search_music_v1(query="natgeo")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -286,7 +235,9 @@ Search music. Returns a list of matching results.
         "https://api.hikerapi.com/v1/search/music",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"query": "natgeo"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -297,10 +248,13 @@ Search music. Returns a list of matching results.
       "https://api.hikerapi.com/v1/search/music?query=natgeo",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Search/search_music_v1_search_music_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -382,42 +336,44 @@ Search music. Returns a list of matching results.
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/fbsearch/topsearch/hashtags` { #get-v1fbsearchtopsearchhashtags .endpoint data-toc-label="/v1/fbsearch/topsearch/hashtags" }
 
-### GET /v1/search/users
-
-Search users. Returns a list of matching results.
+Search hashtags through Instagram's top search.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `query` | string | Yes | Query |
+| `query` | string | Yes | Text to search for |
+
+**Returns** an array of [`Hashtag`](../objects.md#hashtag) objects.
 
 === "curl"
 
     ```bash
     curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/search/users?query=natgeo"
+      "https://api.hikerapi.com/v1/fbsearch/topsearch/hashtags?query=love"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
 
     cl = Client(token="YOUR_TOKEN")
-    result = cl.search_users_v1(query="natgeo")
+    result = cl.fbsearch_topsearch_hashtags_v1(query="love")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
 
     response = requests.get(
-        "https://api.hikerapi.com/v1/search/users",
+        "https://api.hikerapi.com/v1/fbsearch/topsearch/hashtags",
         headers={"x-access-key": "YOUR_TOKEN"},
-        params={"query": "natgeo"},
+        params={"query": "love"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -425,62 +381,96 @@ Search users. Returns a list of matching results.
 
     ```javascript
     const response = await fetch(
-      "https://api.hikerapi.com/v1/search/users?query=natgeo",
+      "https://api.hikerapi.com/v1/fbsearch/topsearch/hashtags?query=love",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Search/web_search_topsearch_hashtags_v1_fbsearch_topsearch_hashtags_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
-[
-  {
-    "pk": 787132,
-    "id": "787132",
-    "username": "natgeo",
-    "full_name": "National Geographic",
-    "profile_pic_url": "https://scontent-jnb2-1.cdninstagram.com/...",
-    "profile_pic_url_hd": null,
-    "is_private": null,
-    "is_verified": null
-  },
-  {
-    "pk": 1934468093,
-    "id": "1934468093",
-    "username": "natgeo_africa",
-    "full_name": "Nat Geo Channel Africa",
-    "profile_pic_url": "https://scontent-jnb2-1.cdninstagram.com/...",
-    "profile_pic_url_hd": null,
-    "is_private": null,
-    "is_verified": null
-  },
-  {
-    "pk": 23947096,
-    "id": "23947096",
-    "username": "natgeotravel",
-    "full_name": "National Geographic Travel",
-    "profile_pic_url": "https://scontent-jnb2-1.cdninstagram.com/...",
-    "profile_pic_url_hd": null,
-    "is_private": null,
-    "is_verified": null
-  }
-]
+[]
 ```
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/share/reel/by/url` { #get-v1sharereelbyurl .endpoint data-toc-label="/v1/share/reel/by/url" }
 
-### GET /v1/share/by/code
+Resolve a share link of a reel.
 
-Get share object by code (aGlnaGxpZ2h0OjE4MTQ2MjE2Njk4MDIyMTc0 ->
-{"pk": 18146216698022176, "type": "highlight"}). Returns shared content data.
+Works for reel (clips) only
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `code` | string | Yes | Code |
+| `url` | string | Yes | Instagram share link |
+
+**Returns** a string.
+
+=== "curl"
+
+    ```bash
+    curl -G -H "x-access-key: YOUR_TOKEN" \
+      --data-urlencode "url=https://www.instagram.com/p/DRqAYKuAIUx/" \
+      "https://api.hikerapi.com/v1/share/reel/by/url"
+    ```
+
+=== "Python SDK"
+
+    ```python
+    from hikerapi import Client
+
+    cl = Client(token="YOUR_TOKEN")
+    result = cl.share_reel_by_url_v1(url="https://www.instagram.com/p/DRqAYKuAIUx/")
+    ```
+
+=== "Python requests"
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://api.hikerapi.com/v1/share/reel/by/url",
+        headers={"x-access-key": "YOUR_TOKEN"},
+        params={"url": "https://www.instagram.com/p/DRqAYKuAIUx/"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    print(response.json())
+    ```
+
+=== "JavaScript"
+
+    ```javascript
+    const query = new URLSearchParams({ url: "https://www.instagram.com/p/DRqAYKuAIUx/" });
+    const response = await fetch(
+      `https://api.hikerapi.com/v1/share/reel/by/url?${query}`,
+      { headers: { "x-access-key": "YOUR_TOKEN" } }
+    );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    ```
+
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Share/share_reel_by_url_v1_share_reel_by_url_get){ .explorer-link target=_blank rel=noopener }
+
+## <span class="http-method">GET</span> `/v1/share/by/code` { #get-v1sharebycode .endpoint data-toc-label="/v1/share/by/code" }
+
+Resolve the code of a story or highlight share link.
+
+Works for stories and highlights only or use (/v1/media/by/url, [`/v1/story/by/url`](stories.md#get-v1storybyurl))
+
+Get share object by code (aGlnaGxpZ2h0OjE4MTQ2MjE2Njk4MDIyMTc0 ->
+{"pk": 18146216698022176, "type": "highlight"})
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `code` | string | Yes | Code of the share link: the part after `/s/` |
+
+**Returns** a [`Share`](../objects.md#share) object.
 
 === "curl"
 
@@ -489,7 +479,7 @@ Get share object by code (aGlnaGxpZ2h0OjE4MTQ2MjE2Njk4MDIyMTc0 ->
       "https://api.hikerapi.com/v1/share/by/code?code=aGlnaGxpZ2h0OjE3ODkzMjA5ODI1MjgxMjIx"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -498,7 +488,7 @@ Get share object by code (aGlnaGxpZ2h0OjE4MTQ2MjE2Njk4MDIyMTc0 ->
     result = cl.share_by_code_v1(code="aGlnaGxpZ2h0OjE3ODkzMjA5ODI1MjgxMjIx")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -507,7 +497,9 @@ Get share object by code (aGlnaGxpZ2h0OjE4MTQ2MjE2Njk4MDIyMTc0 ->
         "https://api.hikerapi.com/v1/share/by/code",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"code": "aGlnaGxpZ2h0OjE3ODkzMjA5ODI1MjgxMjIx"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
@@ -518,10 +510,13 @@ Get share object by code (aGlnaGxpZ2h0OjE4MTQ2MjE2Njk4MDIyMTc0 ->
       "https://api.hikerapi.com/v1/share/by/code?code=aGlnaGxpZ2h0OjE3ODkzMjA5ODI1MjgxMjIx",
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
-<details>
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Share/share_by_code_v1_share_by_code_get){ .explorer-link target=_blank rel=noopener }
+
+<details data-search-exclude>
 <summary>Example response</summary>
 
 ```json
@@ -533,26 +528,31 @@ Get share object by code (aGlnaGxpZ2h0OjE4MTQ2MjE2Njk4MDIyMTc0 ->
 
 </details>
 
----
+## <span class="http-method">GET</span> `/v1/share/by/url` { #get-v1sharebyurl .endpoint data-toc-label="/v1/share/by/url" }
 
-### GET /v1/share/by/url
+Resolve a story or highlight share link to its ID.
+
+Works for stories and highlights only ig...m.com/s/aGln(link must contain /s/) or use (/v1/media/by/url, [`/v1/story/by/url`](stories.md#get-v1storybyurl))
 
 Get share object by url (
 https://www.ins...ram.com/s/aGlnaGxpZ2h0OjE4MTQ2MjE2Njk4MDIyMTc0 ->
-{"pk": 18146216698022176, "type": "highlight"}). Returns shared content data.
+{"pk": 18146216698022176, "type": "highlight"})
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `url` | string | Yes | Url |
+| `url` | string | Yes | Instagram share link |
+
+**Returns** a JSON object as Instagram returns it. It has no fixed schema, see the example.
 
 === "curl"
 
     ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/share/by/url?url=https://www.instagram.com/p/DRqAYKuAIUx/"
+    curl -G -H "x-access-key: YOUR_TOKEN" \
+      --data-urlencode "url=https://www.instagram.com/p/DRqAYKuAIUx/" \
+      "https://api.hikerapi.com/v1/share/by/url"
     ```
 
-=== "Python"
+=== "Python SDK"
 
     ```python
     from hikerapi import Client
@@ -561,7 +561,7 @@ https://www.ins...ram.com/s/aGlnaGxpZ2h0OjE4MTQ2MjE2Njk4MDIyMTc0 ->
     result = cl.share_by_url_v1(url="https://www.instagram.com/p/DRqAYKuAIUx/")
     ```
 
-=== "Python (requests)"
+=== "Python requests"
 
     ```python
     import requests
@@ -570,80 +570,40 @@ https://www.ins...ram.com/s/aGlnaGxpZ2h0OjE4MTQ2MjE2Njk4MDIyMTc0 ->
         "https://api.hikerapi.com/v1/share/by/url",
         headers={"x-access-key": "YOUR_TOKEN"},
         params={"url": "https://www.instagram.com/p/DRqAYKuAIUx/"},
+        timeout=30,
     )
+    response.raise_for_status()
     print(response.json())
     ```
 
 === "JavaScript"
 
     ```javascript
+    const query = new URLSearchParams({ url: "https://www.instagram.com/p/DRqAYKuAIUx/" });
     const response = await fetch(
-      "https://api.hikerapi.com/v1/share/by/url?url=https://www.instagram.com/p/DRqAYKuAIUx/",
+      `https://api.hikerapi.com/v1/share/by/url?${query}`,
       { headers: { "x-access-key": "YOUR_TOKEN" } }
     );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     ```
 
----
-
-### GET /v1/share/reel/by/url
-
-Returns shared content data.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `url` | string | Yes | Url |
-
-=== "curl"
-
-    ```bash
-    curl -H "x-access-key: YOUR_TOKEN" \
-      "https://api.hikerapi.com/v1/share/reel/by/url?url=https://www.instagram.com/p/DRqAYKuAIUx/"
-    ```
-
-=== "Python"
-
-    ```python
-    from hikerapi import Client
-
-    cl = Client(token="YOUR_TOKEN")
-    result = cl.share_reel_by_url_v1(url="https://www.instagram.com/p/DRqAYKuAIUx/")
-    ```
-
-=== "Python (requests)"
-
-    ```python
-    import requests
-
-    response = requests.get(
-        "https://api.hikerapi.com/v1/share/reel/by/url",
-        headers={"x-access-key": "YOUR_TOKEN"},
-        params={"url": "https://www.instagram.com/p/DRqAYKuAIUx/"},
-    )
-    print(response.json())
-    ```
-
-=== "JavaScript"
-
-    ```javascript
-    const response = await fetch(
-      "https://api.hikerapi.com/v1/share/reel/by/url?url=https://www.instagram.com/p/DRqAYKuAIUx/",
-      { headers: { "x-access-key": "YOUR_TOKEN" } }
-    );
-    const data = await response.json();
-    ```
-
----
+[Try it in the API explorer](https://api.hikerapi.com/docs#/Share/share_by_url_v1_share_by_url_get){ .explorer-link target=_blank rel=noopener }
 
 ## Deprecated endpoints
 
-These endpoints are deprecated — use the recommended alternatives. Retired ones respond with **410 Gone** and are never charged (see [Response Codes](../response-codes.md)); the rest still work but will be removed in a future version.
+Use the alternative named for each endpoint. Retired endpoints answer **410 Gone** and are never charged, see [Response codes](../response-codes.md). The rest still work and will be removed in a future version.
 
-### ~~GET /v1/fbsearch/topsearch~~
+### <del><span class="http-method">GET</span> `/v1/fbsearch/topsearch`</del> { #get-v1fbsearchtopsearch .endpoint data-toc-label="/v1/fbsearch/topsearch" }
 
 !!! warning
-    Use /gql/topsearch instead (broken upstream — IG returns 5xx)
+    Use [`/gql/topsearch`](../gql/index.md#get-gqltopsearch) instead (broken upstream — IG returns 5xx)
+
+### <del><span class="http-method">GET</span> `/v1/fbsearch/places`</del> { #get-v1fbsearchplaces .endpoint data-toc-label="/v1/fbsearch/places" }
+
+!!! warning
+    Gone: use [`/v2/location/search`](../v2/locations.md#get-v2locationsearch) (different contract)
 
 ---
 
-**Ready to integrate?** First 100 requests free — [Get your API key →](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v1-search){ target=_blank }
+New to HikerAPI? [Get an API key](https://hikerapi.com/p/7it8oc2i?utm_source=docs&utm_medium=cta&utm_content=api-v1-search){ target=_blank } with 100 free requests.

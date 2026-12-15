@@ -27,6 +27,9 @@ CLIP_MEDIA_ID = (
     "3973791230319739409"  # public reel with music, clean clips_metadata response
 )
 STORY_URL = f"https://www.instagram.com/stories/{USER_USERNAME}/3776832898280228145/"  # noqa: E501
+# /v1/story/download/by/url takes the link to the file, not to the story page.
+# Real links are signed and expire, so this one only shows the shape.
+STORY_FILE_URL = "https://scontent.cdninstagram.com/v/t51.2885-15/story.jpg"
 SHARE_URL = f"https://www.instagram.com/p/{MEDIA_CODE}/"
 
 ENDPOINT_PARAMS = {
@@ -163,7 +166,7 @@ ENDPOINT_PARAMS = {
     "/v1/story/by/id": {"id": MEDIA_ID},
     "/v1/story/by/url": {"url": STORY_URL},
     "/v1/story/download": {"id": MEDIA_ID},
-    "/v1/story/download/by/url": {"url": STORY_URL},
+    "/v1/story/download/by/url": {"url": STORY_FILE_URL},
     "/v1/story/download/by/story/url": {"url": STORY_URL},
     # Story — v2
     "/v2/story/by/id": {"id": MEDIA_ID},
@@ -197,6 +200,8 @@ ENDPOINT_PARAMS = {
     "/v1/location/medias/recent/chunk": {"location_pk": LOCATION_PK},
     "/v1/location/search": {"lat": 40.7128, "lng": -74.0060},
     "/v1/location/guides": {"location_pk": LOCATION_PK},
+    # Location — v2
+    "/v2/location/search": {"query": "Louvre"},
     # Hashtag — v1
     "/v1/hashtag/by/name": {"name": HASHTAG_NAME},
     "/v1/hashtag/medias/top": {"name": HASHTAG_NAME},
