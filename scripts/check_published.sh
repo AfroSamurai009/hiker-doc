@@ -9,6 +9,9 @@
 #
 # The first address is where to look. The second is the address the pages must
 # name as canonical; it defaults to the first.
+#
+# Exit code: 0 the docs answer as they should, 1 something is broken,
+# 2 nothing could be checked (Cloudflare challenged this machine).
 set -eu
 
 BASE="${1:?usage: check_published.sh <address of the docs, ending with a slash> [canonical address]}"
@@ -34,18 +37,18 @@ fetch() {
     CODE="${last%% *}"
     MITIGATED="${last#* }"
     BODY="$(printf '%s\n' "$out" | sed '$d')"
+    if [ "$MITIGATED" = "challenge" ]; then
+        # Cloudflare asked this machine to prove it is a browser. That says
+        # nothing about the release, good or bad, so it is not a pass.
+        echo "NOT CHECKED: Cloudflare challenged the request for $address. Open it in a browser." >&2
+        exit 2
+    fi
 }
 
 # A page that must be there. It is asked again for half a minute before the
 # check gives up, so a short network failure is not read as a broken release.
 must_open() {
     fetch "$1" --fail --retry 5 --retry-delay 5 --retry-all-errors
-    if [ "$MITIGATED" = "challenge" ]; then
-        # Cloudflare asked this machine to prove it is a browser. Nothing can
-        # be checked from here; that is not a broken release.
-        echo "WARN Cloudflare challenged the check of $1. Open it in a browser."
-        exit 0
-    fi
     [ "$CODE" = "200" ] || fail "$1 answers $CODE"
     [ "$FETCH_RC" = "0" ] || fail "$1 did not arrive in full (curl exit $FETCH_RC)"
 }
