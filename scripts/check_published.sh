@@ -19,13 +19,17 @@ fail() {
     exit 1
 }
 
-# fetch <address> [curl options]: sets CODE (status code), BODY and MITIGATED
-# (the cf-mitigated header: Cloudflare sets it when it challenges the caller).
+# fetch <address> [curl options]: sets CODE (status code), BODY, FETCH_RC
+# (curl's exit code: not 0 when the answer did not arrive in full) and
+# MITIGATED (the cf-mitigated header: Cloudflare sets it to "challenge" when
+# it challenges the caller; a curl older than 7.84 cannot read headers this
+# way and leaves the placeholder there, which is not "challenge" either).
 fetch() {
     address="$1"
     shift
+    FETCH_RC=0
     out="$(curl --silent --show-error --max-time 20 "$@" \
-        --write-out '\n%{http_code} %header{cf-mitigated}' "$address")" || true
+        --write-out '\n%{http_code} %header{cf-mitigated}' "$address")" || FETCH_RC=$?
     last="$(printf '%s\n' "$out" | tail -n 1)"
     CODE="${last%% *}"
     MITIGATED="${last#* }"
@@ -36,13 +40,14 @@ fetch() {
 # check gives up, so a short network failure is not read as a broken release.
 must_open() {
     fetch "$1" --fail --retry 5 --retry-delay 5 --retry-all-errors
-    if [ -n "$MITIGATED" ]; then
+    if [ "$MITIGATED" = "challenge" ]; then
         # Cloudflare asked this machine to prove it is a browser. Nothing can
         # be checked from here; that is not a broken release.
         echo "WARN Cloudflare challenged the check of $1. Open it in a browser."
         exit 0
     fi
     [ "$CODE" = "200" ] || fail "$1 answers $CODE"
+    [ "$FETCH_RC" = "0" ] || fail "$1 did not arrive in full (curl exit $FETCH_RC)"
 }
 
 must_open "$BASE"
@@ -66,7 +71,8 @@ echo "OK   ${BASE}sitemap.xml"
 # pasted into an email, must land on the docs with the query string kept.
 bare="${BASE%/}?utm_source=check"
 landed="$(curl --silent --show-error --max-time 20 --location --output /dev/null \
-    --write-out '%{http_code} %{url_effective}' "$bare")" || true
+    --write-out '%{http_code} %{url_effective}' "$bare")" \
+    || fail "$bare did not arrive in full (curl exit $?)"
 [ "$landed" = "200 ${BASE}?utm_source=check" ] || fail "$bare lands on: $landed"
 echo "OK   $bare"
 
@@ -74,6 +80,7 @@ echo "OK   $bare"
 missing="${BASE}no-such-page/"
 fetch "$missing"
 [ "$CODE" = "404" ] || fail "$missing answers $CODE, expected 404"
+[ "$FETCH_RC" = "0" ] || fail "$missing did not arrive in full (curl exit $FETCH_RC)"
 case "$BODY" in
     *"This page does not exist"*) ;;
     *) fail "$missing is not the docs' 404 page" ;;
