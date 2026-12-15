@@ -1,8 +1,8 @@
 # Contributing to HikerAPI Docs
 
-The site is [MkDocs](https://www.mkdocs.org/) with the Material theme, published by
-Read the Docs from `master`. Every push to `master` goes live, so changes come
-through a pull request. CI builds the pull request with warnings as errors.
+The site is [MkDocs](https://www.mkdocs.org/) with the Material theme, published
+from `master` (see [Publishing](#publishing)). Every push to `master` goes live, so
+changes come through a pull request. CI builds the pull request with warnings as errors.
 
 ## Local development
 
@@ -16,13 +16,15 @@ uvx --with-requirements docs/requirements.txt mkdocs build --strict
 # Examples call real SDK methods and live endpoints, every page has a description
 uvx --with hikerapi python scripts/check_examples.py
 
-# Canonical links and sitemap (run after touching site_url or RTD domains)
+# Canonical links and sitemap (run after touching site_url or where the site is published)
 uvx --with-requirements docs/requirements.txt python scripts/check_canonical.py
 ```
 
-`site_url` in `mkdocs.yml` comes from `READTHEDOCS_CANONICAL_URL`, which Read the Docs
-sets on every build. Locally it falls back to `https://hiker-doc.readthedocs.io/en/latest/`,
-so the dev server serves the site under `/en/latest/` (the same path as on RTD).
+`site_url` in `mkdocs.yml` comes from `DOCS_SITE_URL` (the deploy job sets it to
+`https://hikerapi.com/docs/`), then from `READTHEDOCS_CANONICAL_URL` (Read the Docs
+sets it on every build). Locally it falls back to
+`https://hiker-doc.readthedocs.io/en/latest/`, so the dev server serves the site
+under `/en/latest/`.
 
 ## What is written by hand and what is generated
 
@@ -86,12 +88,55 @@ Three tables hold facts the spec does not carry yet, each checked on a live call
 the next cursor is in an answer without a schema) and `FILE_ENDPOINTS` (endpoints
 that answer with a file instead of JSON). Re-check them when the endpoints change.
 
+## Publishing
+
+Two places build `master`:
+
+| Where | Address | How |
+|---|---|---|
+| Cloudflare | `hikerapi.com/docs/` | the `deploy` job in `.github/workflows/docs.yml` |
+| Read the Docs | `hiker-doc.readthedocs.io/en/latest/` | its own build, `.readthedocs.yaml` |
+
+The `deploy` job builds the site with `DOCS_SITE_URL=https://hikerapi.com/docs/` and
+uploads `./site` with Wrangler. `wrangler.toml` holds the setup: Cloudflare serves the
+files on two routes, `hikerapi.com/docs` and `hikerapi.com/docs/*`, and every other
+address of hikerapi.com still goes to the site's own server. `cloudflare/_headers`
+holds the response headers.
+
+The job needs two repository secrets:
+
+- `CLOUDFLARE_API_TOKEN`: a token made from the "Edit Cloudflare Workers" template,
+  limited to the one account and the `hikerapi.com` zone.
+- `CLOUDFLARE_ACCOUNT_ID`: the account ID.
+
+Without the token the publish steps are skipped. After adding it, run the workflow
+by hand (Actions, "docs", "Run workflow") or wait for the next merge.
+
+The docs share an address with the hikerapi.com dashboard, so a script on a docs
+page runs with a signed-in customer's access. Keep `master` protected, keep the
+theme version pinned, and do not add third-party scripts.
+
+To try the Cloudflare setup locally:
+
+```bash
+DOCS_SITE_URL=https://hikerapi.com/docs/ \
+  uvx --with-requirements docs/requirements.txt mkdocs build --strict
+cp cloudflare/_headers site/_headers
+npx wrangler@4.173.1 dev    # http://localhost:8787/docs/
+```
+
+To undo a bad release, `npx wrangler@4.173.1 rollback` returns to the previous
+upload. `npx wrangler@4.173.1 delete` removes the docs from hikerapi.com together
+with the two routes.
+
 ## File structure
 
 ```
 mkdocs.yml                    # MkDocs config: theme, nav, link validation
 .readthedocs.yaml             # RTD build config
-.github/workflows/docs.yml    # CI: strict build and checks on pull requests
+wrangler.toml                 # Cloudflare: serves ./site at hikerapi.com/docs
+cloudflare/_headers           # Cloudflare: response headers
+.github/workflows/docs.yml    # CI: checks on pull requests, publishing on master
 docs/
   index.md                    # Home page
   openapi.json                # OpenAPI spec of the API (source of the reference)

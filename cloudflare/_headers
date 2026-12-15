@@ -1,0 +1,6 @@
+# Response headers for every page and file of the docs. The deploy job copies
+# this file into ./site. Paths are public ones, with the /docs prefix.
+/docs/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin

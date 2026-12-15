@@ -1,13 +1,14 @@
 """Check that canonical links and the sitemap follow the canonical base URL.
 
 MkDocs builds ``<link rel="canonical">`` and ``sitemap.xml`` from ``site_url``.
-On Read the Docs that value comes from ``READTHEDOCS_CANONICAL_URL``, so it
-follows the project's canonical domain. This script builds the site for each
-case below and fails if any page or sitemap entry points anywhere else.
+``mkdocs.yml`` takes it from ``DOCS_SITE_URL`` (set by the deploy job), then
+from ``READTHEDOCS_CANONICAL_URL`` (set by Read the Docs). This script builds
+the site for each case below and fails if any page or sitemap entry points
+anywhere else.
 
 Usage (from the repo root)::
 
-    uvx --with mkdocs-material python scripts/check_canonical.py
+    uvx --with-requirements docs/requirements.txt python scripts/check_canonical.py
 """
 
 import os
@@ -18,33 +19,41 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ENV_VAR = "READTHEDOCS_CANONICAL_URL"
+DEPLOY_VAR = "DOCS_SITE_URL"
+RTD_VAR = "READTHEDOCS_CANONICAL_URL"
+RTD_URL = "https://hiker-doc.readthedocs.io/en/latest/"
+DEPLOY_URL = "https://hikerapi.com/docs/"
 
-# (value of READTHEDOCS_CANONICAL_URL, expected canonical base URL)
+# (variables set for the build, expected canonical base URL)
 CASES = [
-    # local build: the variable is unset, mkdocs.yml falls back to the RTD URL
-    (None, "https://hiker-doc.readthedocs.io/en/latest/"),
-    # Read the Docs build on the default subdomain
-    (
-        "https://hiker-doc.readthedocs.io/en/latest/",
-        "https://hiker-doc.readthedocs.io/en/latest/",
-    ),
+    # local build: nothing is set, mkdocs.yml falls back to the RTD address
+    ({}, RTD_URL),
+    # Read the Docs build on its default address
+    ({RTD_VAR: RTD_URL}, RTD_URL),
     # Read the Docs build once a custom domain is the canonical one
     (
-        "https://docs.hikerapi.com/en/latest/",
+        {RTD_VAR: "https://docs.hikerapi.com/en/latest/"},
         "https://docs.hikerapi.com/en/latest/",
     ),
+    # the deploy job: the site is served at hikerapi.com/docs
+    ({DEPLOY_VAR: DEPLOY_URL}, DEPLOY_URL),
+    # both are set: the deploy address wins
+    ({DEPLOY_VAR: DEPLOY_URL, RTD_VAR: RTD_URL}, DEPLOY_URL),
 ]
 
 CANONICAL_RE = re.compile(r'<link rel="canonical" href="([^"]*)"')
 LOC_RE = re.compile(r"<loc>([^<]*)</loc>")
 
 
-def build(env_value, out_dir):
+def describe(variables):
+    return ", ".join(f"{k}={v}" for k, v in variables.items()) or "<nothing set>"
+
+
+def build(variables, out_dir):
     env = dict(os.environ)
-    env.pop(ENV_VAR, None)
-    if env_value is not None:
-        env[ENV_VAR] = env_value
+    env.pop(DEPLOY_VAR, None)
+    env.pop(RTD_VAR, None)
+    env.update(variables)
     # No -q here: in quiet mode MkDocs drops warnings before --strict can
     # count them, and a build with a broken link would pass.
     result = subprocess.run(
@@ -56,7 +65,7 @@ def build(env_value, out_dir):
     )
     if result.returncode:
         print(result.stdout + result.stderr)
-        sys.exit(f"mkdocs build failed for {ENV_VAR}={env_value or '<unset>'}")
+        sys.exit(f"mkdocs build failed for {describe(variables)}")
 
 
 def check(out_dir, base):
@@ -84,11 +93,11 @@ def check(out_dir, base):
 
 def main():
     failed = False
-    for env_value, base in CASES:
-        label = f"{ENV_VAR}={env_value or '<unset>'}"
+    for variables, base in CASES:
+        label = describe(variables)
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "site"
-            build(env_value, out_dir)
+            build(variables, out_dir)
             problems = check(out_dir, base)
         if problems:
             failed = True

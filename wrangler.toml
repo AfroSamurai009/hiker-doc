@@ -1,0 +1,25 @@
+# Cloudflare serves the built site (./site) at hikerapi.com/docs. There is no
+# Worker code here, only files. The deploy job in .github/workflows/docs.yml
+# publishes it; see "Publishing" in CONTRIBUTING.md.
+name = "hikerapi-docs"
+compatibility_date = "2026-12-01"
+
+# Only these two addresses reach the files; the rest of hikerapi.com keeps
+# going to the site's own server. One pattern "docs*" would also catch
+# /docsomething, hence two.
+routes = [
+  { pattern = "hikerapi.com/docs", zone_name = "hikerapi.com" },
+  { pattern = "hikerapi.com/docs/*", zone_name = "hikerapi.com" },
+]
+
+# No second copy of the site on a workers.dev address.
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "./site"
+# The address prefix. Files stay at the root of ./site: /docs/guides/x/ is
+# ./site/guides/x/index.html. Needs Wrangler 4.148.0 or later.
+base_path = "/docs"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
