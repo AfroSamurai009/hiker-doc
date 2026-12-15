@@ -22,6 +22,13 @@ fail() {
     exit 1
 }
 
+# Cloudflare asked this machine to prove it is a browser. That says nothing
+# about the release, good or bad, so it is not a pass.
+not_checked() {
+    echo "NOT CHECKED: Cloudflare challenged the request for $1. Open it in a browser." >&2
+    exit 2
+}
+
 # fetch <address> [curl options]: sets CODE (status code), BODY, FETCH_RC
 # (curl's exit code: not 0 when the answer did not arrive in full) and
 # MITIGATED (the cf-mitigated header: Cloudflare sets it to "challenge" when
@@ -37,12 +44,7 @@ fetch() {
     CODE="${last%% *}"
     MITIGATED="${last#* }"
     BODY="$(printf '%s\n' "$out" | sed '$d')"
-    if [ "$MITIGATED" = "challenge" ]; then
-        # Cloudflare asked this machine to prove it is a browser. That says
-        # nothing about the release, good or bad, so it is not a pass.
-        echo "NOT CHECKED: Cloudflare challenged the request for $address. Open it in a browser." >&2
-        exit 2
-    fi
+    [ "$MITIGATED" != "challenge" ] || not_checked "$address"
 }
 
 # A page that must be there. It is asked again for half a minute before the
@@ -74,8 +76,12 @@ echo "OK   ${BASE}sitemap.xml"
 # pasted into an email, must land on the docs with the query string kept.
 bare="${BASE%/}?utm_source=check"
 landed="$(curl --silent --show-error --max-time 20 --location --output /dev/null \
-    --write-out '%{http_code} %{url_effective}' "$bare")" \
+    --write-out '%{http_code} %{url_effective} %header{cf-mitigated}' "$bare")" \
     || fail "$bare did not arrive in full (curl exit $?)"
+case "$landed" in
+    *" challenge") not_checked "$bare" ;;
+esac
+landed="${landed% *}"
 [ "$landed" = "200 ${BASE}?utm_source=check" ] || fail "$bare lands on: $landed"
 echo "OK   $bare"
 
