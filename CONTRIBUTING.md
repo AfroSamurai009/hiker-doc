@@ -1,8 +1,8 @@
 # Contributing to HikerAPI Docs
 
-The site is [MkDocs](https://www.mkdocs.org/) with the Material theme, published by
-Read the Docs from `master`. Every push to `master` goes live, so changes come
-through a pull request. CI builds the pull request with warnings as errors.
+The site is [MkDocs](https://www.mkdocs.org/) with the Material theme. Changes come
+through a pull request, and CI builds it with warnings as errors. Where the site is
+published and how a change gets there is in [Publishing](#publishing).
 
 ## Local development
 
@@ -16,13 +16,15 @@ uvx --with-requirements docs/requirements.txt mkdocs build --strict
 # Examples call real SDK methods and live endpoints, every page has a description
 uvx --with hikerapi python scripts/check_examples.py
 
-# Canonical links and sitemap (run after touching site_url or RTD domains)
+# Canonical links and sitemap (run after touching site_url or where the site is published)
 uvx --with-requirements docs/requirements.txt python scripts/check_canonical.py
 ```
 
-`site_url` in `mkdocs.yml` comes from `READTHEDOCS_CANONICAL_URL`, which Read the Docs
-sets on every build. Locally it falls back to `https://hiker-doc.readthedocs.io/en/latest/`,
-so the dev server serves the site under `/en/latest/` (the same path as on RTD).
+`site_url` in `mkdocs.yml` comes from `DOCS_SITE_URL` (the hikerapi.com build sets it
+to `https://hikerapi.com/docs/`), then from `READTHEDOCS_CANONICAL_URL` (Read the Docs
+sets it on every build). Locally it falls back to
+`https://hiker-doc.readthedocs.io/en/latest/`, so the dev server serves the site
+under `/en/latest/`.
 
 ## What is written by hand and what is generated
 
@@ -86,6 +88,31 @@ Three tables hold facts the spec does not carry yet, each checked on a live call
 the next cursor is in an answer without a schema) and `FILE_ENDPOINTS` (endpoints
 that answer with a file instead of JSON). Re-check them when the endpoints change.
 
+## Publishing
+
+| Where | Address | What it publishes |
+|---|---|---|
+| hikerapi.com server | `hikerapi.com/docs/` | one commit of this repo, named in the hikerapi repo |
+| Read the Docs | `hiker-doc.readthedocs.io/en/latest/` | `master`, on every push |
+
+The docs at `hikerapi.com/docs/` are built on the hikerapi.com server from the commit
+written in `DOCS_REF` in the hikerapi repo (`default.env`), with
+`DOCS_SITE_URL=https://hikerapi.com/docs/`. Merging here does not change that address.
+To release the docs, change `DOCS_REF` to the new commit of `master` there and run the
+docs build on the server; the steps are in `docs/runbooks/deploy.md` of that repo.
+To undo a release, put the previous commit back and run the build again.
+
+The docs share an address with the hikerapi.com dashboard, so a script on a docs page
+runs with a signed-in customer's access. That is why the server takes one named
+commit, not whatever `master` is. Keep the theme version pinned and do not add
+third-party scripts.
+
+After a release, check the published pages:
+
+```bash
+sh scripts/check_published.sh https://hikerapi.com/docs/
+```
+
 ## File structure
 
 ```
@@ -112,6 +139,7 @@ scripts/
   fetch_responses.py          # Caches real API responses for the examples
   check_examples.py           # Checks examples, descriptions, endpoint names
   check_canonical.py          # Checks canonical links and the sitemap
+  check_published.sh          # Opens the published site after a release
   endpoint_count_hook.py      # Build hook: {{ endpoint_count }} = live endpoints
   llms_hook.py                # Build hook: llms.txt and llms-full.txt
 ```

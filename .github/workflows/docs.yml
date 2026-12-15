@@ -20,7 +20,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Build the site, warnings are errors
         run: uvx --with-requirements docs/requirements.txt mkdocs build --strict
-      - name: Canonical links follow the Read the Docs domain
+      - name: Canonical links follow the address the site is built for
         run: uvx --with-requirements docs/requirements.txt python scripts/check_canonical.py
       - name: Examples call real SDK methods and live endpoints
         run: uvx --with hikerapi python scripts/check_examples.py
